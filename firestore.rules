@@ -1,0 +1,229 @@
+/**
+ * This ruleset enforces a strict security model for the UBA SmartBanking 2.0 application.
+ *
+ * Core Philosophy:
+ * The security model is primarily based on user ownership. All sensitive user data, including
+ * accounts, transactions, complaints, and notifications, is nested within a user-specific
+ * document tree under `/users/{userId}`. Access to any document within this tree is
+ * restricted to the authenticated user who owns that tree.
+ *
+ * A secondary, role-based access model is used for administrative data. System-generated
+ * compliance reports are stored in a top-level collection and are only accessible to users
+ * designated as administrators via the `/roles_admin` collection.
+ *
+ * Data Structure:
+ * - /users/{userId}: Root document for each user's profile and data.
+ *   - /accounts/{accountId}: Read-only view of a user's bank accounts.
+ *     - /transactions/{transactionId}: Read-only view of account transactions.
+ *   - /complaints/{complaintId}: User-submitted complaints.
+ *   - /notifications/{notificationId}: System-generated notifications for the user.
+ * - /complianceReports/{complianceReportId}: Admin-only compliance reports.
+ * - /roles_admin/{uid}: A list of admin UIDs used for role-based access control.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths are closed by default. Access is only granted by explicit rules.
+ * - Strict Ownership: A user can only access data under their own `/users/{userId}` path.
+ * - No User Enumeration: The top-level `/users` collection cannot be listed, preventing attackers
+ *   from discovering all users of the application.
+ * - Client-Side Restrictions: Critical financial documents like accounts and transactions are
+ *   read-only for clients. Creation and deletion must be handled by a trusted backend server.
+ * - Admin Privilege Separation: Administrative access is managed through a separate `/roles_admin`
+ *   collection, which is not writable by clients, preventing self-privilege-escalation.
+ *
+ * Denormalization for Authorization:
+ * To ensure fast and secure authorization checks without costly lookups, critical ownership
+ * information (like `userId`) is denormalized directly onto documents in subcollections
+ * (e.g., Complaint documents contain a `userId` field). The rules validate this denormalized
+ * data on write operations to maintain relational integrity.
+ *
+ * Structural Segregation:
+ * User-private data (`/users/{userId}`) is structurally segregated from admin-only data
+ * (`/complianceReports`), which allows for simple, performant, and highly secure rules
+ * for each collection.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // Helper Functions
+    // =====================================================================
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership security model.
+     * @param userId The UID to check against the authenticated user.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Combines an ownership check with an existence check for the document.
+     * CRITICAL for all update and delete operations to prevent acting on non-existent data.
+     * @param userId The UID of the resource owner.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Checks if the authenticated user has administrative privileges.
+     * Admin status is granted if a document with the user's UID exists in the /roles_admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Validates that the incoming User document has an 'id' field that matches the document's path ID.
+     * This enforces relational integrity between the path and the data.
+     */
+    function isCreatingValidUserData(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Ensures the 'id' field of a User document cannot be changed after creation.
+     */
+    function isMaintainingUserData() {
+      return request.resource.data.id == resource.data.id;
+    }
+    
+    /**
+     * Validates that an incoming subcollection document (e.g., Complaint) contains a 'userId'
+     * field that correctly points back to the owner specified in the path.
+     */
+    function isCreatingValidChildDocument(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Ensures the 'userId' field of a subcollection document is immutable on update.
+     */
+    function isMaintainingChildDocument() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // =====================================================================
+    // User Data Collections
+    // =====================================================================
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document for the first time.
+     * @deny (list) Any user, authenticated or not, attempting to list all user profiles.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isCreatingValidUserData(userId);
+      allow update: if isExistingOwner(userId) && isMaintainingUserData();
+      allow delete: if false;
+
+      /**
+       * @description Controls access to a user's bank accounts. Assumes accounts are managed by a backend.
+       * @path /users/{userId}/accounts/{accountId}
+       * @allow (get) An authenticated user reading their own account details.
+       * @deny (create) A user attempting to create a new bank account for themselves via the client.
+       * @principle Enforces a read-only model for sensitive data that should only be modified by a trusted server.
+       */
+      match /accounts/{accountId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+
+        /**
+         * @description Controls access to account transactions. Assumes transactions are managed by a backend.
+         * @path /users/{userId}/accounts/{accountId}/transactions/{transactionId}
+         * @allow (get) An authenticated user reading their own transaction history.
+         * @deny (update) A user attempting to modify a past transaction record.
+         * @principle Enforces a read-only model for sensitive data that should only be modified by a trusted server.
+         */
+        match /transactions/{transactionId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if false;
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+
+      /**
+       * @description Controls access to user-submitted complaints.
+       * @path /users/{userId}/complaints/{complaintId}
+       * @allow (create) An authenticated user submitting a new complaint about their account.
+       * @deny (get) User 'A' attempting to read a complaint submitted by User 'B'.
+       * @principle Enforces document ownership for all read and write operations.
+       */
+      match /complaints/{complaintId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingValidChildDocument(userId);
+        allow update: if isExistingOwner(userId) && isMaintainingChildDocument();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to user notifications. Assumes notifications are created by a backend.
+       * @path /users/{userId}/notifications/{notificationId}
+       * @allow (update) A user marking one of their own notifications as 'read'.
+       * @deny (create) A user attempting to create a notification for themselves.
+       * @principle Allows owner-only updates (e.g., for read status) but prevents client-side creation of system messages.
+       */
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if false;
+        allow update: if isExistingOwner(userId) && isMaintainingChildDocument();
+        allow delete: if false;
+      }
+    }
+
+    // =====================================================================
+    // Administrative Collections
+    // =====================================================================
+
+    /**
+     * @description Controls access to system-generated compliance reports. Restricted to admins.
+     * @path /complianceReports/{complianceReportId}
+     * @allow (get) An admin user reading a compliance report.
+     * @deny (get) A regular, non-admin user attempting to read any compliance report.
+     * @principle Enforces role-based access control (RBAC) for sensitive administrative data.
+     */
+    match /complianceReports/{complianceReportId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Defines which users have administrative privileges. This collection should only be
+     * managed by a trusted backend service to prevent privilege escalation.
+     * @path /roles_admin/{uid}
+     * @allow (get) An admin checking their own admin status.
+     * @deny (create) Any user attempting to grant themselves admin privileges.
+     * @principle Secures the admin role definition collection by making it read-only from the client.
+     */
+    match /roles_admin/{uid} {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

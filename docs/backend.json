@@ -1,0 +1,488 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the UBA SmartBanking 2.0 application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the user."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "The date of birth of the user.",
+          "format": "date-time"
+        },
+        "address": {
+          "type": "string",
+          "description": "The address of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the user was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the user was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phoneNumber",
+        "dateOfBirth",
+        "address",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Account": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Account",
+      "type": "object",
+      "description": "Represents a bank account associated with a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Account entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Account)"
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "The account number."
+        },
+        "accountType": {
+          "type": "string",
+          "description": "The type of account (e.g., savings, checking)."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The current balance of the account."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the account (e.g., USD, EUR)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "accountNumber",
+        "accountType",
+        "balance",
+        "currency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a transaction made on an account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Transaction entity."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Reference to Account. (Relationship: Account 1:N Transaction)"
+        },
+        "transactionType": {
+          "type": "string",
+          "description": "The type of transaction (e.g., deposit, withdrawal, transfer)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the transaction."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the transaction (e.g., USD, EUR)."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "The date and time of the transaction.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the transaction."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the transaction (e.g., pending, completed, failed)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the transaction was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the transaction was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "accountId",
+        "transactionType",
+        "amount",
+        "currency",
+        "transactionDate",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Complaint": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Complaint",
+      "type": "object",
+      "description": "Represents a complaint submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Complaint entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Complaint)"
+        },
+        "complaintType": {
+          "type": "string",
+          "description": "The type of complaint."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the complaint."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "The date and time the complaint was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the complaint (e.g., open, in progress, resolved)."
+        },
+        "resolutionDetails": {
+          "type": "string",
+          "description": "Details about the resolution of the complaint."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the complaint was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the complaint was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "complaintType",
+        "description",
+        "submissionDate",
+        "status",
+        "resolutionDetails",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification sent to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Notification)"
+        },
+        "notificationType": {
+          "type": "string",
+          "description": "The type of notification (e.g., transaction alert, complaint update)."
+        },
+        "message": {
+          "type": "string",
+          "description": "The message content of the notification."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The timestamp when the notification was sent.",
+          "format": "date-time"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Indicates whether the notification has been read by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the notification was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the notification was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "notificationType",
+        "message",
+        "timestamp",
+        "isRead",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplianceReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ComplianceReport",
+      "type": "object",
+      "description": "Represents a compliance report generated based on transaction data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ComplianceReport entity."
+        },
+        "reportType": {
+          "type": "string",
+          "description": "The type of compliance report (e.g., fraud detection, suspicious activity)."
+        },
+        "generatedDate": {
+          "type": "string",
+          "description": "The date and time the report was generated.",
+          "format": "date-time"
+        },
+        "dataSummary": {
+          "type": "string",
+          "description": "A summary of the data included in the report."
+        },
+        "findings": {
+          "type": "string",
+          "description": "Key findings from the compliance analysis."
+        },
+        "transactionIds": {
+          "type": "array",
+          "description": "References to Transactions included in this report. (Relationship: ComplianceReport 1:N Transaction)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the report was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "The timestamp when the report was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "reportType",
+        "generatedDate",
+        "dataSummary",
+        "findings",
+        "transactionIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Access is restricted to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/accounts/{accountId}",
+        "definition": {
+          "entityName": "Account",
+          "schema": {
+            "$ref": "#/backend/entities/Account"
+          },
+          "description": "Stores bank accounts associated with a user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "accountId",
+              "description": "The unique identifier of the account."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/accounts/{accountId}/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transactions for a specific bank account. Includes denormalized 'userId' and 'accountId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "accountId",
+              "description": "The unique identifier of the account."
+            },
+            {
+              "name": "transactionId",
+              "description": "The unique identifier of the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/complaints/{complaintId}",
+        "definition": {
+          "entityName": "Complaint",
+          "schema": {
+            "$ref": "#/backend/entities/Complaint"
+          },
+          "description": "Stores complaints submitted by a user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "complaintId",
+              "description": "The unique identifier of the complaint."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique identifier of the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/complianceReports/{complianceReportId}",
+        "definition": {
+          "entityName": "ComplianceReport",
+          "schema": {
+            "$ref": "#/backend/entities/ComplianceReport"
+          },
+          "description": "Stores compliance reports generated by the system.  Access controlled via /roles_admin/{uid}.",
+          "params": [
+            {
+              "name": "complianceReportId",
+              "description": "The unique identifier of the compliance report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection grant admin privileges. Existence of a document grants access.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The Firebase Auth UID of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the UBA SmartBanking 2.0 application, focusing on security, scalability, and ease of maintenance. It leverages path-based ownership and denormalization to ensure authorization independence and efficient data access. The structure also addresses the need for secure list operations (QAPs) by segregating data based on access requirements and employing consistent authorization models.\n\n**Authorization Independence and QAPs:**\n\n*   **Users Collection:** `/users/{userId}`: Stores user profiles.  Access is restricted to the user themselves. Ensures the QAP that only the authenticated user can read/write their profile.\n*   **Accounts Collection:** `/users/{userId}/accounts/{accountId}`:  Accounts are nested under users, establishing clear ownership.  Security rules can easily enforce that only the owner (user) can manage these accounts. The `userId` is denormalized into the `Account` document. This eliminates the need for `get()` calls in security rules, fulfilling the Authorization Independence principle and enabling atomic operations.\n*   **Transactions Collection:** `/users/{userId}/accounts/{accountId}/transactions/{transactionId}`: Transactions are nested under accounts, maintaining a clear hierarchy.  Similar to accounts, security rules enforce ownership, ensuring only the account owner can access transaction data.  The `userId` and `accountId` are denormalized into the `Transaction` document.\n*   **Complaints Collection:** `/users/{userId}/complaints/{complaintId}`: Complaints are user-owned.  The `userId` is denormalized, enabling Authorization Independence.\n*   **Notifications Collection:** `/users/{userId}/notifications/{notificationId}`:  Notifications are user-specific. The `userId` is denormalized.\n\n**Compliance Reports:**\nThe compliance reports are not user-specific and can be accessed by administrators. Therefore, they are stored in a root-level collection `/complianceReports/{complianceReportId}`. Access control is managed via a dedicated `/roles_admin/{uid}` collection, implementing a DBAC (Database Access Control) approach. Security rules check for the existence of a document in `/roles_admin/{uid}` to grant administrative privileges for reading and writing compliance reports.\n\nThis design ensures that all documents within a collection share the same security requirements (Homogeneous Security Posture) and enables secure `list` operations without exposing sensitive data.  The use of consistent naming conventions and explicit state modeling further enhances the clarity and predictability of the data structure."
+  }
+}
