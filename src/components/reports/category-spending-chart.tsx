@@ -17,20 +17,6 @@ import {
 } from "@/components/ui/chart"
 import { mockTransactions } from "@/lib/data"
 
-const chartData = mockTransactions
-    .filter(tx => tx.type === 'debit' && tx.status === 'Completed')
-    .reduce((acc, tx) => {
-        const existing = acc.find(item => item.category === tx.category);
-        if (existing) {
-            existing.amount += tx.amount;
-        } else {
-            acc.push({ category: tx.category, amount: tx.amount });
-        }
-        return acc;
-    }, [] as { category: string; amount: number }[])
-    .map(item => ({...item, fill: `hsl(var(--chart-${Object.keys(chartConfig).length + 1}))`}));
-
-
 const chartConfig = {
   amount: {
     label: "Amount (NGN)",
@@ -60,6 +46,20 @@ const chartConfig = {
     color: "hsl(var(--muted))",
   }
 } satisfies ChartConfig
+
+const chartData = mockTransactions
+    .filter(tx => tx.type === 'debit' && tx.status === 'Completed')
+    .reduce((acc, tx) => {
+        const existing = acc.find(item => item.category === tx.category);
+        if (existing) {
+            existing.amount += tx.amount;
+        } else {
+            acc.push({ category: tx.category, amount: tx.amount });
+        }
+        return acc;
+    }, [] as { category: string; amount: number }[])
+    .map(item => ({...item, fill: `hsl(var(--chart-${Object.keys(chartConfig).length + 1}))`}));
+
 
 export default function CategorySpendingChart() {
   const totalAmount = React.useMemo(() => {
