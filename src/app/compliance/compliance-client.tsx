@@ -15,7 +15,70 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { runComplianceReport } from "./actions";
 import { ComplianceChart } from "@/components/compliance/compliance-chart";
-import { mockTransactions } from "@/lib/data";
+import type { Transaction } from "@/lib/types";
+
+const mockTransactions: Transaction[] = [
+  {
+    id: 'txn-1',
+    transactionDate: '2024-07-29T10:00:00Z',
+    description: 'Netflix Subscription',
+    amount: 5500,
+    currency: 'NGN',
+    transactionType: 'debit',
+    status: 'Completed',
+    category: 'Subscription',
+    accountId: 'acc-1',
+    userId: '1',
+  },
+  {
+    id: 'txn-2',
+    transactionDate: '2024-07-28T09:00:00Z',
+    description: 'Salary Deposit',
+    amount: 500000,
+    currency: 'NGN',
+    transactionType: 'credit',
+    status: 'Completed',
+    category: 'Income',
+    accountId: 'acc-1',
+    userId: '1',
+  },
+  {
+    id: 'txn-3',
+    transactionDate: '2024-07-27T18:30:00Z',
+    description: 'Shoprite Groceries',
+    amount: 12850,
+    currency: 'NGN',
+    transactionType: 'debit',
+    status: 'Completed',
+    category: 'Groceries',
+    accountId: 'acc-2',
+    userId: '1',
+  },
+  {
+    id: 'txn-4',
+    transactionDate: '2024-07-26T12:15:00Z',
+    description: 'Transfer to Jane Doe',
+    amount: 25000,
+    currency: 'NGN',
+    transactionType: 'debit',
+    status: 'Completed',
+    category: 'Transfer',
+    accountId: 'acc-1',
+    userId: '1',
+  },
+  {
+    id: 'txn-5',
+    transactionDate: '2024-07-25T15:00:00Z',
+    description: 'Ikeja Electric Bill',
+    amount: 8000,
+    currency: 'NGN',
+    transactionType: 'debit',
+    status: 'Completed',
+    category: 'Utilities',
+    accountId: 'acc-2',
+    userId: '1',
+  },
+];
 
 const sampleTransactionalData = JSON.stringify(
     mockTransactions.slice(0, 5),
