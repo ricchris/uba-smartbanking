@@ -3,7 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRightLeft,
   BarChart3,
@@ -13,7 +13,6 @@ import {
   Settings,
   ShieldCheck,
 } from "lucide-react";
-
 import {
   Sidebar,
   SidebarContent,
@@ -25,7 +24,9 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -37,6 +38,28 @@ const navItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/login');
+    } catch (error) {
+      console.error("Logout failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "An error occurred while logging out. Please try again.",
+      });
+    }
+  };
 
   return (
     <Sidebar
@@ -94,12 +117,10 @@ export default function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/login">
-              <SidebarMenuButton tooltip={{ children: "Logout" }} variant="destructive" className="bg-red-500 text-white hover:bg-red-600">
+             <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "Logout" }} variant="destructive" className="bg-red-500 text-white hover:bg-red-600 w-full">
                 <LogOut />
                 <span>Logout</span>
               </SidebarMenuButton>
-            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
