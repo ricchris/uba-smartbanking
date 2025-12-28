@@ -8,11 +8,11 @@ export type User = {
 
 export type Transaction = {
   id: string;
-  transactionDate: string; // Changed from 'date'
+  transactionDate: string;
   description: string;
   amount: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
-  transactionType: 'debit' | 'credit'; // Changed from 'type'
+  transactionType: 'debit' | 'credit';
   status: 'Completed' | 'Pending' | 'Failed';
   category: string;
   accountId: string;
@@ -21,10 +21,11 @@ export type Transaction = {
 
 export type Account = {
   id: string;
-  type: 'Savings' | 'Checking';
+  accountType: 'Savings' | 'Checking';
   balance: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
   accountNumber: string;
+  userId: string;
 };
 
 export type Notification = {

@@ -1,4 +1,4 @@
-import type { User, Account, Notification, Complaint } from './types';
+import type { User, Notification, Complaint } from './types';
 
 export const mockUser: User = {
   id: '1',
@@ -8,22 +8,6 @@ export const mockUser: User = {
   initials: 'JD',
 };
 
-export const mockAccounts: Account[] = [
-  {
-    id: 'acc-1',
-    type: 'Savings',
-    balance: 50000.75,
-    currency: 'NGN',
-    accountNumber: '**** **** **** 1234',
-  },
-  {
-    id: 'acc-2',
-    type: 'Checking',
-    balance: 12500.0,
-    currency: 'NGN',
-    accountNumber: '**** **** **** 5678',
-  },
-];
 
 export const mockNotifications: Notification[] = [
   {
@@ -48,20 +32,3 @@ export const mockNotifications: Notification[] = [
     read: true,
   },
 ];
-
-export const mockComplaints: Complaint[] = [
-    {
-        id: 'comp-1',
-        subject: 'Failed Transaction',
-        description: 'A POS transaction of NGN 8,500 failed but my account was debited.',
-        date: '2024-07-23',
-        status: 'In Progress',
-    },
-    {
-        id: 'comp-2',
-        subject: 'Card not working',
-        description: 'My debit card is not working on any ATM.',
-        date: '2024-07-20',
-        status: 'Resolved',
-    }
-]
