@@ -34,6 +34,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Completed',
+    category: 'Subscription',
   },
   {
     id: 'txn-2',
@@ -43,6 +44,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'credit',
     status: 'Completed',
+    category: 'Salary',
   },
   {
     id: 'txn-3',
@@ -52,6 +54,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Completed',
+    category: 'Groceries',
   },
   {
     id: 'txn-4',
@@ -61,6 +64,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Completed',
+    category: 'Utilities',
   },
   {
     id: 'txn-5',
@@ -70,6 +74,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Pending',
+    category: 'Transfer',
   },
   {
     id: 'txn-6',
@@ -79,6 +84,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Completed',
+    category: 'Withdrawal',
   },
   {
     id: 'txn-7',
@@ -88,6 +94,7 @@ export const mockTransactions: Transaction[] = [
     currency: 'NGN',
     type: 'debit',
     status: 'Failed',
+    category: 'Shopping',
   },
 ];
 

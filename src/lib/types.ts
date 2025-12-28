@@ -14,6 +14,7 @@ export type Transaction = {
   currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
   type: 'debit' | 'credit';
   status: 'Completed' | 'Pending' | 'Failed';
+  category: 'Subscription' | 'Salary' | 'Groceries' | 'Utilities' | 'Transfer' | 'Withdrawal' | 'Shopping' | 'Other';
 };
 
 export type Account = {

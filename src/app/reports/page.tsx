@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import ActivityChart from "@/components/dashboard/activity-chart";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import CategorySpendingChart from "@/components/reports/category-spending-chart";
 
 export default function ReportsPage() {
   return (
@@ -22,17 +22,9 @@ export default function ReportsPage() {
         </div>
       </div>
       
-      <div className="grid gap-6">
+      <div className="grid gap-6 md:grid-cols-2">
         <ActivityChart />
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Category Breakdown</CardTitle>
-                <CardDescription>Your spending by category for the last 30 days.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground">Category spending chart will be available soon.</p>
-            </CardContent>
-        </Card>
+        <CategorySpendingChart />
       </div>
 
     </div>
