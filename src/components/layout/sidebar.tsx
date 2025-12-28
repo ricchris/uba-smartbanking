@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -65,7 +66,7 @@ export default function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
+              <Link href={item.href}>
                 <SidebarMenuButton
                   isActive={pathname === item.href}
                   tooltip={{ children: item.label }}
@@ -85,7 +86,7 @@ export default function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="#" legacyBehavior passHref>
+            <Link href="#">
               <SidebarMenuButton tooltip={{ children: "Settings" }}>
                 <Settings />
                 <span>Settings</span>
@@ -93,7 +94,7 @@ export default function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <Link href="/login" legacyBehavior passHref>
+            <Link href="/login">
               <SidebarMenuButton tooltip={{ children: "Logout" }} variant="destructive" className="bg-red-500 text-white hover:bg-red-600">
                 <LogOut />
                 <span>Logout</span>
