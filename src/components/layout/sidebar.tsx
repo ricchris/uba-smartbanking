@@ -109,8 +109,8 @@ export default function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="#">
-              <SidebarMenuButton tooltip={{ children: "Settings" }}>
+            <Link href="/settings">
+              <SidebarMenuButton tooltip={{ children: "Settings" }} isActive={pathname === '/settings'}>
                 <Settings />
                 <span>Settings</span>
               </SidebarMenuButton>

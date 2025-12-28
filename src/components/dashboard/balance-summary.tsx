@@ -1,11 +1,13 @@
+
 'use client';
 
 import { useMemo } from 'react';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, collectionGroup } from 'firebase/firestore';
+import { subDays, startOfDay } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DollarSign, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import type { Account } from '@/lib/types';
+import type { Account, Transaction } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
@@ -20,18 +22,38 @@ export default function BalanceSummary() {
     );
   }, [firestore, user]);
 
-  const { data: accounts, isLoading } = useCollection<Account>(accountsQuery);
+  const { data: accounts, isLoading: isLoadingAccounts } = useCollection<Account>(accountsQuery);
 
-  const totalBalance = useMemo(() => {
-    if (!accounts) return 0;
-    return accounts.reduce((sum, acc) => sum + acc.balance, 0);
-  }, [accounts]);
+  const thirtyDaysAgo = useMemo(() => subDays(new Date(), 30).toISOString(), []);
   
-  const savingsAccount = useMemo(() => {
-    if (!accounts) return null;
-    return accounts.find(a => a.accountType === 'Savings');
-  }, [accounts]);
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+      collectionGroup(firestore, 'transactions'),
+      where('userId', '==', user.uid),
+      where('transactionDate', '>=', thirtyDaysAgo)
+    );
+  }, [firestore, user, thirtyDaysAgo]);
 
+  const { data: recentTransactions, isLoading: isLoadingTransactions } = useCollection<Transaction>(transactionsQuery);
+
+  const { totalBalance, savingsAccount, monthlyIncome, monthlyExpenses } = useMemo(() => {
+    const totalBalance = accounts?.reduce((sum, acc) => sum + acc.balance, 0) || 0;
+    const savingsAccount = accounts?.find(a => a.accountType === 'Savings') || null;
+    
+    const { income, expenses } = (recentTransactions || []).reduce((acc, tx) => {
+        if (tx.transactionType === 'credit') {
+            acc.income += tx.amount;
+        } else if (tx.transactionType === 'debit') {
+            acc.expenses += tx.amount;
+        }
+        return acc;
+    }, { income: 0, expenses: 0 });
+
+    return { totalBalance, savingsAccount, monthlyIncome: income, monthlyExpenses: expenses };
+  }, [accounts, recentTransactions]);
+  
+  const isLoading = isLoadingAccounts || isLoadingTransactions;
 
   const formatCurrency = (amount: number) => {
       return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(amount);
@@ -72,22 +94,22 @@ export default function BalanceSummary() {
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Monthly Income</CardTitle>
+          <CardTitle className="text-sm font-medium">Income (30 days)</CardTitle>
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(500000)}</div>
-          <p className="text-xs text-muted-foreground">From Salary</p>
+          <div className="text-2xl font-bold">{formatCurrency(monthlyIncome)}</div>
+          <p className="text-xs text-muted-foreground">Based on recent activity</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Monthly Expenses</CardTitle>
+          <CardTitle className="text-sm font-medium">Expenses (30 days)</CardTitle>
           <TrendingDown className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(128450)}</div>
-          <p className="text-xs text-muted-foreground">-12% from last month</p>
+          <div className="text-2xl font-bold">{formatCurrency(monthlyExpenses)}</div>
+          <p className="text-xs text-muted-foreground">Based on recent activity</p>
         </CardContent>
       </Card>
     </div>

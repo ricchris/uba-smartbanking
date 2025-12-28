@@ -1,7 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { query, collectionGroup, where } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,80 +14,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { runComplianceReport } from "./actions";
 import { ComplianceChart } from "@/components/compliance/compliance-chart";
 import type { Transaction } from "@/lib/types";
-
-const mockTransactions: Transaction[] = [
-  {
-    id: 'txn-1',
-    transactionDate: '2024-07-29T10:00:00Z',
-    description: 'Netflix Subscription',
-    amount: 5500,
-    currency: 'NGN',
-    transactionType: 'debit',
-    status: 'Completed',
-    category: 'Subscription',
-    accountId: 'acc-1',
-    userId: '1',
-  },
-  {
-    id: 'txn-2',
-    transactionDate: '2024-07-28T09:00:00Z',
-    description: 'Salary Deposit',
-    amount: 500000,
-    currency: 'NGN',
-    transactionType: 'credit',
-    status: 'Completed',
-    category: 'Income',
-    accountId: 'acc-1',
-    userId: '1',
-  },
-  {
-    id: 'txn-3',
-    transactionDate: '2024-07-27T18:30:00Z',
-    description: 'Shoprite Groceries',
-    amount: 12850,
-    currency: 'NGN',
-    transactionType: 'debit',
-    status: 'Completed',
-    category: 'Groceries',
-    accountId: 'acc-2',
-    userId: '1',
-  },
-  {
-    id: 'txn-4',
-    transactionDate: '2024-07-26T12:15:00Z',
-    description: 'Transfer to Jane Doe',
-    amount: 25000,
-    currency: 'NGN',
-    transactionType: 'debit',
-    status: 'Completed',
-    category: 'Transfer',
-    accountId: 'acc-1',
-    userId: '1',
-  },
-  {
-    id: 'txn-5',
-    transactionDate: '2024-07-25T15:00:00Z',
-    description: 'Ikeja Electric Bill',
-    amount: 8000,
-    currency: 'NGN',
-    transactionType: 'debit',
-    status: 'Completed',
-    category: 'Utilities',
-    accountId: 'acc-2',
-    userId: '1',
-  },
-];
-
-const sampleTransactionalData = JSON.stringify(
-    mockTransactions.slice(0, 5),
-    null,
-    2
-);
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface VisualizationData {
     chartType: "bar" | "line" | "pie";
@@ -98,16 +32,33 @@ interface ReportResult {
 }
 
 export default function ComplianceClient() {
-  const [transactionalData, setTransactionalData] = useState(sampleTransactionalData);
   const [result, setResult] = useState<ReportResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const transactionsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+        collectionGroup(firestore, 'transactions'),
+        where('userId', '==', user.uid)
+    );
+  }, [firestore, user]);
+
+  const { data: transactions, isLoading: isLoadingTransactions } = useCollection<Transaction>(transactionsQuery);
 
   const handleGenerateReport = async () => {
-    setIsLoading(true);
+    if (!transactions || transactions.length === 0) {
+      setError("No transaction data is available to generate a report.");
+      return;
+    }
+
+    setIsGenerating(true);
     setError(null);
     setResult(null);
 
+    const transactionalData = JSON.stringify(transactions);
     const response = await runComplianceReport({ transactionalData });
 
     if (response.error) {
@@ -121,36 +72,44 @@ export default function ComplianceClient() {
         setError("An unexpected error occurred. The report data is incomplete.")
     }
 
-    setIsLoading(false);
+    setIsGenerating(false);
   };
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Transactional Data Input</CardTitle>
+          <CardTitle className="font-headline">Compliance Analysis</CardTitle>
           <CardDescription>
-            Enter transactional data in JSON format to generate a compliance
-            report.
+            Generate an AI-powered compliance report based on your live transaction data.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Textarea
-            value={transactionalData}
-            onChange={(e) => setTransactionalData(e.target.value)}
-            className="min-h-[400px] font-mono text-xs"
-            placeholder="Paste your JSON data here..."
-          />
-          <Button onClick={handleGenerateReport} disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Generating...
-              </>
+            {isLoadingTransactions ? (
+                 <div className="space-y-4">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-32 w-full" />
+                </div>
             ) : (
-              "Generate Compliance Report"
+                <div className="space-y-4">
+                    <div className="rounded-lg border bg-muted p-4">
+                        <p className="text-sm text-muted-foreground">
+                            This tool will analyze all <strong>{transactions?.length || 0}</strong> of your transactions to identify potential compliance issues, such as suspicious activity or fraud patterns.
+                        </p>
+                    </div>
+                     <Button onClick={handleGenerateReport} disabled={isGenerating || !transactions || transactions.length === 0}>
+                        {isGenerating ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Generating Report...
+                        </>
+                        ) : (
+                        "Generate Compliance Report"
+                        )}
+                    </Button>
+                </div>
             )}
-          </Button>
+         
         </CardContent>
       </Card>
 
@@ -170,15 +129,15 @@ export default function ComplianceClient() {
             </Alert>
           )}
 
-          {isLoading && (
+          {isGenerating && (
             <div className="flex items-center justify-center p-8">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           )}
 
-          {!isLoading && !error && !result && (
+          {!isGenerating && !error && !result && (
             <div className="text-center text-muted-foreground py-8">
-              <p>Your report will be displayed here.</p>
+              <p>Your report will be displayed here after generation.</p>
             </div>
           )}
 
