@@ -89,7 +89,11 @@ export default function LoginPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="grid gap-4"
+          suppressHydrationWarning
+        >
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
