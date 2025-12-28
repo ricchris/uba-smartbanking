@@ -8,13 +8,15 @@ export type User = {
 
 export type Transaction = {
   id: string;
-  date: string;
+  transactionDate: string; // Changed from 'date'
   description: string;
   amount: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
-  type: 'debit' | 'credit';
+  transactionType: 'debit' | 'credit'; // Changed from 'type'
   status: 'Completed' | 'Pending' | 'Failed';
-  category: 'Subscription' | 'Salary' | 'Groceries' | 'Utilities' | 'Transfer' | 'Withdrawal' | 'Shopping' | 'Other';
+  category: string;
+  accountId: string;
+  userId: string;
 };
 
 export type Account = {

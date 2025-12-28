@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
@@ -52,7 +53,7 @@ export const columns: ColumnDef<Transaction>[] = [
     header: "Description",
   },
   {
-    accessorKey: "date",
+    accessorKey: "transactionDate",
     header: ({ column }) => {
       return (
         <Button
@@ -64,11 +65,15 @@ export const columns: ColumnDef<Transaction>[] = [
         </Button>
       )
     },
+    cell: ({ row }) => {
+        const date = new Date(row.getValue("transactionDate"));
+        return <span>{date.toLocaleDateString()}</span>;
+    }
   },
   {
-    accessorKey: "type",
+    accessorKey: "transactionType",
     header: "Type",
-    cell: ({ row }) => <span className="capitalize">{row.getValue("type")}</span>,
+    cell: ({ row }) => <span className="capitalize">{row.getValue("transactionType")}</span>,
   },
   {
     accessorKey: "status",
@@ -95,7 +100,7 @@ export const columns: ColumnDef<Transaction>[] = [
     header: () => <div className="text-right">Amount</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("amount"))
-      const type = row.original.type;
+      const type = row.original.transactionType;
 
       return (
         <div className={cn("text-right font-medium", type === 'credit' ? 'text-green-600' : 'text-red-600')}>

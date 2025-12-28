@@ -1,4 +1,4 @@
-import type { User, Account, Transaction, Notification, Complaint } from './types';
+import type { User, Account, Notification, Complaint } from './types';
 
 export const mockUser: User = {
   id: '1',
@@ -22,79 +22,6 @@ export const mockAccounts: Account[] = [
     balance: 12500.0,
     currency: 'NGN',
     accountNumber: '**** **** **** 5678',
-  },
-];
-
-export const mockTransactions: Transaction[] = [
-  {
-    id: 'txn-1',
-    date: '2024-07-29',
-    description: 'Netflix Subscription',
-    amount: 5500,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Completed',
-    category: 'Subscription',
-  },
-  {
-    id: 'txn-2',
-    date: '2024-07-28',
-    description: 'Salary Deposit',
-    amount: 500000,
-    currency: 'NGN',
-    type: 'credit',
-    status: 'Completed',
-    category: 'Salary',
-  },
-  {
-    id: 'txn-3',
-    date: '2024-07-27',
-    description: 'Grocery Shopping',
-    amount: 15200,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Completed',
-    category: 'Groceries',
-  },
-  {
-    id: 'txn-4',
-    date: '2024-07-26',
-    description: 'Airtime Purchase',
-    amount: 2000,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Completed',
-    category: 'Utilities',
-  },
-  {
-    id: 'txn-5',
-    date: '2024-07-25',
-    description: 'Online Transfer to Jane',
-    amount: 25000,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Pending',
-    category: 'Transfer',
-  },
-  {
-    id: 'txn-6',
-    date: '2024-07-24',
-    description: 'ATM Withdrawal',
-    amount: 10000,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Completed',
-    category: 'Withdrawal',
-  },
-  {
-    id: 'txn-7',
-    date: '2024-07-23',
-    description: 'Failed POS Transaction',
-    amount: 8500,
-    currency: 'NGN',
-    type: 'debit',
-    status: 'Failed',
-    category: 'Shopping',
   },
 ];
 
@@ -138,3 +65,6 @@ export const mockComplaints: Complaint[] = [
         status: 'Resolved',
     }
 ]
+
+// Note: mockTransactions has been removed as we are moving to live data.
+export const mockTransactions: any[] = [];
