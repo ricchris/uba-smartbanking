@@ -57,7 +57,7 @@ export default function AppSidebar() {
             />
           </svg>
           <span className="font-headline text-xl font-bold tracking-tight text-primary-foreground group-data-[collapsible=icon]:hidden">
-            LENO SmartBank
+            UBA SmartBank
           </span>
         </Link>
       </SidebarHeader>

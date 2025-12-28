@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'LENO SmartBank',
+  title: 'UBA SmartBank',
   description: 'A modern digital banking application.',
 };
 
