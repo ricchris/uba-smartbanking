@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,13 +10,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/firebase";
-import { CreditCard, LogOut, Settings, User as UserIcon } from "lucide-react";
-import { signOut } from "firebase/auth";
-import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
-import { useUser } from "@/firebase";
+} from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/firebase';
+import { CreditCard, LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
+import Link from 'next/link';
 
 export function UserNav() {
   const auth = useAuth();
@@ -28,28 +29,28 @@ export function UserNav() {
     try {
       await signOut(auth);
       toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
       });
       router.push('/login');
     } catch (error) {
-      console.error("Logout failed:", error);
+      console.error('Logout failed:', error);
       toast({
-        variant: "destructive",
-        title: "Logout Failed",
-        description: "An error occurred while logging out. Please try again.",
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'An error occurred while logging out. Please try again.',
       });
     }
   };
-  
+
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return "";
+    if (!name) return '';
     const names = name.split(' ');
     if (names.length > 1) {
       return `${names[0][0]}${names[names.length - 1][0]}`.toUpperCase();
     }
     return name.substring(0, 2).toUpperCase();
-  }
+  };
 
   return (
     <DropdownMenu>
@@ -58,7 +59,7 @@ export function UserNav() {
           <Avatar className="h-9 w-9">
             <AvatarImage
               src={user?.photoURL || undefined}
-              alt={user?.displayName || "User"}
+              alt={user?.displayName || 'User'}
               data-ai-hint="person portrait"
             />
             <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
@@ -68,7 +69,9 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user?.displayName || 'User'}</p>
+            <p className="text-sm font-medium leading-none">
+              {user?.displayName || 'User'}
+            </p>
             <p className="text-xs leading-none text-muted-foreground">
               {user?.email || ''}
             </p>
@@ -76,17 +79,21 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <UserIcon className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <UserIcon className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem disabled>
             <CreditCard className="mr-2 h-4 w-4" />
             <span>Billing</span>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Settings className="mr-2 h-4 w-4" />
-            <span>Settings</span>
+          <DropdownMenuItem asChild>
+            <Link href="/settings">
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Settings</span>
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

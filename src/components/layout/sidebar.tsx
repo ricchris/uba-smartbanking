@@ -1,9 +1,8 @@
+'use client';
 
-"use client";
-
-import React from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import React from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowRightLeft,
   BarChart3,
@@ -12,7 +11,8 @@ import {
   MessageCircleQuestion,
   Settings,
   ShieldCheck,
-} from "lucide-react";
+  User as UserIcon,
+} from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -22,18 +22,18 @@ import {
   SidebarMenuItem,
   SidebarFooter,
   SidebarSeparator,
-} from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
-import { useAuth } from "@/firebase";
-import { signOut } from "firebase/auth";
-import { useToast } from "@/hooks/use-toast";
+} from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
+import { useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/transactions", icon: ArrowRightLeft, label: "Transactions" },
-  { href: "/support", icon: MessageCircleQuestion, label: "Support" },
-  { href: "/reports", icon: BarChart3, label: "Reports" },
-  { href: "/compliance", icon: ShieldCheck, label: "Compliance" },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/transactions', icon: ArrowRightLeft, label: 'Transactions' },
+  { href: '/support', icon: MessageCircleQuestion, label: 'Support' },
+  { href: '/reports', icon: BarChart3, label: 'Reports' },
+  { href: '/compliance', icon: ShieldCheck, label: 'Compliance' },
 ];
 
 export default function AppSidebar() {
@@ -42,21 +42,20 @@ export default function AppSidebar() {
   const router = useRouter();
   const { toast } = useToast();
 
-
   const handleLogout = async () => {
     try {
       await signOut(auth);
       toast({
-        title: "Logged Out",
-        description: "You have been successfully logged out.",
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
       });
       router.push('/login');
     } catch (error) {
-      console.error("Logout failed:", error);
+      console.error('Logout failed:', error);
       toast({
-        variant: "destructive",
-        title: "Logout Failed",
-        description: "An error occurred while logging out. Please try again.",
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: 'An error occurred while logging out. Please try again.',
       });
     }
   };
@@ -94,7 +93,7 @@ export default function AppSidebar() {
                   isActive={pathname === item.href}
                   tooltip={{ children: item.label }}
                   className={cn(
-                    "data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
+                    'data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground'
                   )}
                 >
                   <item.icon />
@@ -109,18 +108,37 @@ export default function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu>
           <SidebarMenuItem>
+            <Link href="/profile">
+              <SidebarMenuButton
+                tooltip={{ children: 'Profile' }}
+                isActive={pathname === '/profile'}
+              >
+                <UserIcon />
+                <span>Profile</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
             <Link href="/settings">
-              <SidebarMenuButton tooltip={{ children: "Settings" }} isActive={pathname === '/settings'}>
+              <SidebarMenuButton
+                tooltip={{ children: 'Settings' }}
+                isActive={pathname === '/settings'}
+              >
                 <Settings />
                 <span>Settings</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-             <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "Logout" }} variant="destructive" className="bg-red-500 text-white hover:bg-red-600 w-full">
-                <LogOut />
-                <span>Logout</span>
-              </SidebarMenuButton>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              tooltip={{ children: 'Logout' }}
+              variant="destructive"
+              className="bg-red-500 text-white hover:bg-red-600 w-full"
+            >
+              <LogOut />
+              <span>Logout</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
