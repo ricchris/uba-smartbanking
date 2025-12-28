@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -146,7 +147,7 @@ export default function ActivityChart({ dateRange }: ActivityChartProps) {
                   axisLine={false}
                   tickMargin={8}
                 />
-                <YAxis tickFormatter={(value) => `₦${value / 1000}k`} />
+                <YAxis tickFormatter={(value) => `GH₵${value / 1000}k`} />
                 <ChartTooltip
                   cursor={false}
                   content={<ChartTooltipContent />}

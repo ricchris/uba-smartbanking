@@ -4,7 +4,7 @@ export type Transaction = {
   transactionDate: string;
   description: string;
   amount: number;
-  currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
+  currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
   transactionType: 'debit' | 'credit';
   status: 'Completed' | 'Pending' | 'Failed';
   category: string;
@@ -16,7 +16,7 @@ export type Account = {
   id: string;
   accountType: 'Savings' | 'Checking' | 'Student';
   balance: number;
-  currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
+  currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
   accountNumber: string;
   userId: string;
 };

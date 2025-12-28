@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -44,7 +45,7 @@ export default function RecentTransactions() {
   const { data: transactions, isLoading } = useCollection<Transaction>(transactionsQuery);
 
   const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat('en-NG', {
+    return new Intl.NumberFormat('en-GH', {
       style: 'currency',
       currency,
     }).format(amount);

@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -26,7 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 const chartConfig = {
   amount: {
-    label: 'Amount (NGN)',
+    label: 'Amount (GHS)',
   },
   Subscription: {
     label: 'Subscription',

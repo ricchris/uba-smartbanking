@@ -58,7 +58,7 @@ export default function BalanceSummary() {
   const isLoading = isLoadingAccounts || isLoadingTransactions;
 
   const formatCurrency = (amount: number) => {
-      return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(amount);
+      return new Intl.NumberFormat('en-GH', { style: 'currency', currency: 'GHS' }).format(amount);
   }
 
   if (isLoading) {

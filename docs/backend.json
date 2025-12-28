@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -87,7 +88,7 @@
         },
         "currency": {
           "type": "string",
-          "description": "The currency of the account (e.g., USD, EUR)."
+          "description": "The currency of the account (e.g., GHS, USD, EUR)."
         },
         "createdAt": {
           "type": "string",
@@ -135,7 +136,7 @@
         },
         "currency": {
           "type": "string",
-          "description": "The currency of the transaction (e.g., USD, EUR)."
+          "description": "The currency of the transaction (e.g., GHS, USD, EUR)."
         },
         "transactionDate": {
           "type": "string",

@@ -19,7 +19,7 @@ import type { Transaction } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat("en-NG", {
+    return new Intl.NumberFormat("en-GH", {
       style: "currency",
       currency,
     }).format(amount);

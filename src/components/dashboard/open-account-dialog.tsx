@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -78,7 +79,7 @@ export function OpenAccountDialog({ children }: { children: React.ReactNode }) {
         userId: user.uid,
         accountType: data.accountType,
         balance: data.initialDeposit || 0,
-        currency: 'NGN',
+        currency: 'GHS',
         accountNumber: generateAccountNumber(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
