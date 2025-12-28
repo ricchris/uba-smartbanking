@@ -33,7 +33,7 @@ export default function Header() {
   const title = getTitleFromPath(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
       {isMobile && (
         <SidebarTrigger className="sm:hidden -ml-2 h-8 w-8" />
       )}
@@ -42,7 +42,7 @@ export default function Header() {
         {title}
       </h1>
 
-      <div className="relative flex-1 md:grow-0">
+      <div className="relative ml-auto flex-1 md:grow-0">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           type="search"
@@ -51,7 +51,7 @@ export default function Header() {
         />
       </div>
       
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="icon" className="relative">

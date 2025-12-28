@@ -9,7 +9,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <div className="min-h-screen">
+      <div className="min-h-screen w-full">
         <AppSidebar />
         <SidebarInset>
           <div className="flex flex-col">
