@@ -118,7 +118,7 @@ export default function RegisterPage() {
             UBA SmartBank
           </span>
         </div>
-        <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
+        <CardTitle className="text-2xl font-headline">Create Account</CardTitle>
         <CardDescription>
           Enter your information to create an account
         </CardDescription>
