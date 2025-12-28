@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AppSidebar from '@/components/layout/sidebar';
 import Header from '@/components/layout/header';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 import { useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 
@@ -32,14 +32,12 @@ export default function BillingLayout({
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen w-full">
+      <div className="min-h-screen w-full flex">
         <AppSidebar />
-        <SidebarInset>
-          <div className="flex flex-col">
-            <Header />
-            <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
-          </div>
-        </SidebarInset>
+        <div className="flex flex-col flex-1">
+          <Header />
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">{children}</main>
+        </div>
       </div>
     </SidebarProvider>
   );
