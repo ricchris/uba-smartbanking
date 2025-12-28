@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import { Pie, PieChart, ResponsiveContainer, Cell, Legend, Tooltip } from "recharts"
+import { collectionGroup, query, where } from "firebase/firestore"
 
 import {
   Card,
@@ -15,7 +17,9 @@ import {
   ChartContainer,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { mockTransactions } from "@/lib/data"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import type { Transaction } from "@/lib/types"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const chartConfig = {
   amount: {
@@ -47,24 +51,43 @@ const chartConfig = {
   }
 } satisfies ChartConfig
 
-const chartData = mockTransactions
-    .filter(tx => tx.type === 'debit' && tx.status === 'Completed')
-    .reduce((acc, tx) => {
-        const existing = acc.find(item => item.category === tx.category);
-        if (existing) {
-            existing.amount += tx.amount;
-        } else {
-            acc.push({ category: tx.category, amount: tx.amount });
-        }
-        return acc;
-    }, [] as { category: string; amount: number }[])
-    .map(item => ({...item, fill: `hsl(var(--chart-${Object.keys(chartConfig).length + 1}))`}));
-
 
 export default function CategorySpendingChart() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const transactionsQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(
+          collectionGroup(firestore, 'transactions'),
+          where('userId', '==', user.uid),
+          where('transactionType', '==', 'debit')
+        );
+      }, [firestore, user]);
+    
+    const { data: transactions, isLoading } = useCollection<Transaction>(transactionsQuery);
+
+    const chartData = React.useMemo(() => {
+        if (!transactions) return [];
+        return transactions
+        .filter(tx => tx.status === 'Completed')
+        .reduce((acc, tx) => {
+            const category = tx.category || 'Other';
+            const existing = acc.find(item => item.category === category);
+            if (existing) {
+                existing.amount += tx.amount;
+            } else {
+                acc.push({ category, amount: tx.amount });
+            }
+            return acc;
+        }, [] as { category: string; amount: number }[])
+        .map(item => ({...item, fill: `hsl(var(--chart-${Object.keys(chartConfig).length + 1}))`}));
+    }, [transactions]);
+
+
   const totalAmount = React.useMemo(() => {
     return chartData.reduce((acc, curr) => acc + curr.amount, 0)
-  }, [])
+  }, [chartData])
 
   return (
     <Card>
@@ -73,6 +96,11 @@ export default function CategorySpendingChart() {
         <CardDescription>Your spending by category for the last 30 days.</CardDescription>
       </CardHeader>
       <CardContent>
+        {isLoading ? (
+            <div className="flex justify-center items-center h-[300px]">
+                <Skeleton className="w-[250px] h-[250px] rounded-full" />
+            </div>
+        ) : (
         <ChartContainer
           config={chartConfig}
           className="mx-auto aspect-square max-h-[300px]"
@@ -100,7 +128,7 @@ export default function CategorySpendingChart() {
                     <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                       {payload?.map((entry) => {
                           const item = chartData.find(d => d.category === entry.value);
-                          const percentage = item ? (item.amount / totalAmount) * 100 : 0;
+                          const percentage = totalAmount > 0 && item ? (item.amount / totalAmount) * 100 : 0;
                         return (
                           <li key={entry.value} className="flex items-center gap-2">
                             <span className="h-2.5 w-2.5 rounded-full" style={{backgroundColor: entry.color}} />
@@ -116,6 +144,7 @@ export default function CategorySpendingChart() {
             </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
+        )}
       </CardContent>
     </Card>
   )
