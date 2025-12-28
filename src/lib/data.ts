@@ -1,13 +1,4 @@
-import type { User, Notification, Complaint } from './types';
-
-export const mockUser: User = {
-  id: '1',
-  name: 'John Doe',
-  email: 'john.doe@example.com',
-  avatarUrl: 'https://picsum.photos/seed/10/100/100',
-  initials: 'JD',
-};
-
+import type { Notification } from './types';
 
 export const mockNotifications: Notification[] = [
   {
