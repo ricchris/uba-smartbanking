@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowRightLeft,
   BarChart3,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   MessageCircleQuestion,
@@ -37,6 +38,7 @@ const navItems = [
   { href: '/support', icon: MessageCircleQuestion, label: 'Support' },
   { href: '/reports', icon: BarChart3, label: 'Reports' },
   { href: '/compliance', icon: ShieldCheck, label: 'Compliance' },
+  { href: '/billing', icon: CreditCard, label: 'Billing' },
 ];
 
 export default function AppSidebar() {
