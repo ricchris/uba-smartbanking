@@ -12,6 +12,7 @@ import {
   Settings,
   ShieldCheck,
   User as UserIcon,
+  UserCog,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -24,9 +25,11 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/firebase';
+import { useAuth, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -41,6 +44,16 @@ export default function AppSidebar() {
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const adminRoleRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'roles_admin', user.uid);
+  }, [firestore, user]);
+
+  const { data: adminRole } = useDoc(adminRoleRef);
+  const isAdmin = adminRole?.isAdmin === true;
 
   const handleLogout = async () => {
     try {
@@ -90,7 +103,7 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={{ children: item.label }}
                   className={cn(
                     'data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground'
@@ -102,6 +115,22 @@ export default function AppSidebar() {
               </Link>
             </SidebarMenuItem>
           ))}
+          {isAdmin && (
+             <SidebarMenuItem>
+                <Link href="/admin">
+                    <SidebarMenuButton
+                    isActive={pathname.startsWith('/admin')}
+                    tooltip={{ children: 'Admin Dashboard' }}
+                    className={cn(
+                        'data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground'
+                    )}
+                    >
+                    <UserCog />
+                    <span>Admin</span>
+                    </SidebarMenuButton>
+                </Link>
+             </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">

@@ -14,7 +14,7 @@ export type Transaction = {
 
 export type Account = {
   id: string;
-  accountType: 'Savings' | 'Checking';
+  accountType: 'Savings' | 'Checking' | 'Student';
   balance: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'NGN';
   accountNumber: string;
@@ -38,6 +38,17 @@ export type Complaint = {
     submissionDate: string;
     status: 'Open' | 'In Progress' | 'Resolved';
     resolutionDetails?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type ComplianceReport = {
+    id: string;
+    reportType: string;
+    generatedDate: string;
+    dataSummary: string;
+    findings: string;
+    transactionIds: string[];
     createdAt: string;
     updatedAt: string;
 };
