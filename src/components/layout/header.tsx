@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Separator } from "../ui/separator";
 
 function getTitleFromPath(path: string) {
+  if (path.startsWith('/dashboard')) return "Dashboard";
   const pathName = path.split("/").pop();
   if (!pathName) return "Dashboard";
   return pathName.charAt(0).toUpperCase() + pathName.slice(1);

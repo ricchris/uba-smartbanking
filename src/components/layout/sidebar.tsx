@@ -57,7 +57,7 @@ export default function AppSidebar() {
             />
           </svg>
           <span className="font-headline text-xl font-bold tracking-tight text-primary-foreground group-data-[collapsible=icon]:hidden">
-            UBA SmartBank
+            LENO SmartBank
           </span>
         </Link>
       </SidebarHeader>
@@ -94,7 +94,7 @@ export default function AppSidebar() {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <Link href="/login" legacyBehavior passHref>
-              <SidebarMenuButton tooltip={{ children: "Logout" }}>
+              <SidebarMenuButton tooltip={{ children: "Logout" }} variant="destructive" className="bg-red-500 text-white hover:bg-red-600">
                 <LogOut />
                 <span>Logout</span>
               </SidebarMenuButton>
