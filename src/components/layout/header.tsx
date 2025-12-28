@@ -42,7 +42,7 @@ export default function Header() {
         {title}
       </h1>
 
-      <div className="relative ml-auto flex-1 md:grow-0">
+      <div className="relative flex-1 md:grow-0">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           type="search"
@@ -50,43 +50,45 @@ export default function Header() {
           className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
         />
       </div>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" size="icon" className="relative">
-            <Bell className="h-4 w-4" />
-            <span className="sr-only">Toggle notifications</span>
-            {mockNotifications.some(n => !n.read) && (
-              <span className="absolute top-0 right-0 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-80 p-0">
-          <Card className="border-0">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Notifications</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="flex flex-col">
-                {mockNotifications.map((notification, index) => (
-                  <div key={notification.id}>
-                    <div className="p-4 hover:bg-accent">
-                      <p className="font-semibold">{notification.title}</p>
-                      <p className="text-sm text-muted-foreground">{notification.description}</p>
+      
+      <div className="ml-auto flex items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="icon" className="relative">
+              <Bell className="h-4 w-4" />
+              <span className="sr-only">Toggle notifications</span>
+              {mockNotifications.some(n => !n.read) && (
+                <span className="absolute top-0 right-0 flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-80 p-0">
+            <Card className="border-0">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Notifications</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="flex flex-col">
+                  {mockNotifications.map((notification, index) => (
+                    <div key={notification.id}>
+                      <div className="p-4 hover:bg-accent">
+                        <p className="font-semibold">{notification.title}</p>
+                        <p className="text-sm text-muted-foreground">{notification.description}</p>
+                      </div>
+                      {index < mockNotifications.length - 1 && <Separator />}
                     </div>
-                    {index < mockNotifications.length - 1 && <Separator />}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </PopoverContent>
-      </Popover>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </PopoverContent>
+        </Popover>
 
-      <UserNav />
+        <UserNav />
+      </div>
     </header>
   );
 }
