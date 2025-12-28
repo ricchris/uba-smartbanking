@@ -28,7 +28,7 @@ export default function RegisterPage() {
             />
           </svg>
           <span className="font-headline text-xl font-bold text-foreground">
-            UBA SmartBank
+            LENO SmartBank
           </span>
         </div>
         <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
