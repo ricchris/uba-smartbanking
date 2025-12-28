@@ -36,9 +36,13 @@ export type Notification = {
 };
 
 export type Complaint = {
-  id: string;
-  subject: string;
-  description: string;
-  date: string;
-  status: 'Open' | 'In Progress' | 'Resolved';
+    id: string;
+    userId: string;
+    complaintType: string;
+    description: string;
+    submissionDate: string;
+    status: 'Open' | 'In Progress' | 'Resolved';
+    resolutionDetails?: string;
+    createdAt: string;
+    updatedAt: string;
 };

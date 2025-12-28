@@ -1,3 +1,7 @@
+"use client";
+
+import { useMemo } from 'react';
+import { collection, query, orderBy } from "firebase/firestore";
 import {
     Card,
     CardContent,
@@ -14,9 +18,25 @@ import {
     TableRow,
   } from "@/components/ui/table";
   import { Badge } from "@/components/ui/badge";
-  import { mockComplaints } from "@/lib/data";
+  import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+  import { Skeleton } from '@/components/ui/skeleton';
+  import type { Complaint } from '@/lib/types';
+
 
 export default function ComplaintHistory() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const complaintsQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(
+            collection(firestore, `users/${user.uid}/complaints`),
+            orderBy("submissionDate", "desc")
+        );
+    }, [firestore, user]);
+
+    const { data: complaints, isLoading } = useCollection<Complaint>(complaintsQuery);
+
     return (
         <Card>
             <CardHeader>
@@ -26,6 +46,13 @@ export default function ComplaintHistory() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
+                {isLoading ? (
+                    <div className="space-y-4">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                ) : (
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -35,19 +62,28 @@ export default function ComplaintHistory() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {mockComplaints.map((complaint) => (
-                            <TableRow key={complaint.id}>
-                                <TableCell className="font-medium">{complaint.subject}</TableCell>
-                                <TableCell>{complaint.date}</TableCell>
-                                <TableCell className="text-right">
-                                    <Badge variant={complaint.status === 'Resolved' ? 'secondary' : 'default'}>
-                                        {complaint.status}
-                                    </Badge>
+                        {complaints && complaints.length > 0 ? (
+                            complaints.map((complaint) => (
+                                <TableRow key={complaint.id}>
+                                    <TableCell className="font-medium">{complaint.complaintType}</TableCell>
+                                    <TableCell>{new Date(complaint.submissionDate).toLocaleDateString()}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Badge variant={complaint.status === 'Resolved' ? 'secondary' : complaint.status === 'Open' ? 'default' : 'outline'}>
+                                            {complaint.status}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={3} className="h-24 text-center">
+                                    No complaints found.
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        )}
                     </TableBody>
                 </Table>
+                )}
             </CardContent>
         </Card>
     )

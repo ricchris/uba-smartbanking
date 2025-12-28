@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
+import { collection, doc } from "firebase/firestore"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase"
 
 const formSchema = z.object({
   subject: z.string().min(10, {
@@ -30,6 +32,8 @@ const formSchema = z.object({
 
 export function ComplaintForm() {
     const { toast } = useToast()
+    const { user } = useUser();
+    const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,7 +44,29 @@ export function ComplaintForm() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values)
+    if (!user || !firestore) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to submit a complaint.",
+      });
+      return;
+    }
+
+    const complaintsRef = collection(firestore, `users/${user.uid}/complaints`);
+    const newComplaint = {
+      userId: user.uid,
+      complaintType: values.subject, // Using subject as complaintType for schema consistency
+      description: values.description,
+      submissionDate: new Date().toISOString(),
+      status: "Open",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      resolutionDetails: "", // default empty value
+    };
+
+    addDocumentNonBlocking(complaintsRef, newComplaint);
+
     toast({
         title: "Complaint Submitted",
         description: "Your complaint has been received. We will get back to you shortly.",
