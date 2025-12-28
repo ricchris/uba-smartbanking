@@ -65,6 +65,3 @@ export const mockComplaints: Complaint[] = [
         status: 'Resolved',
     }
 ]
-
-// Note: mockTransactions has been removed as we are moving to live data.
-export const mockTransactions: any[] = [];
