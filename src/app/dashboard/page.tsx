@@ -5,7 +5,6 @@ import BalanceSummary from '@/components/dashboard/balance-summary';
 import RecentTransactions from '@/components/dashboard/recent-transactions';
 import ActivityChart from '@/components/dashboard/activity-chart';
 import { useUser } from '@/firebase';
-import { generateGreeting } from '@/ai/flows/greeting-flow';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
@@ -14,26 +13,13 @@ export default function DashboardPage() {
   const [isLoadingGreeting, setIsLoadingGreeting] = useState(true);
 
   useEffect(() => {
-    async function getGreeting() {
-      if (user?.displayName) {
-        setIsLoadingGreeting(true);
-        try {
-          const result = await generateGreeting({ name: user.displayName });
-          setGreeting(result.greeting);
-        } catch (error) {
-          console.error('Failed to generate greeting:', error);
-          // Fallback greeting
-          setGreeting(`Welcome back, ${user.displayName.split(' ')[0]}!`);
-        } finally {
-          setIsLoadingGreeting(false);
-        }
-      } else {
-         setGreeting('Welcome back!');
-         setIsLoadingGreeting(false);
-      }
+    setIsLoadingGreeting(true);
+    if (user?.displayName) {
+      setGreeting(`Welcome back, ${user.displayName.split(' ')[0]}!`);
+    } else {
+      setGreeting('Welcome back!');
     }
-
-    getGreeting();
+    setIsLoadingGreeting(false);
   }, [user]);
 
   return (
@@ -46,11 +32,11 @@ export default function DashboardPage() {
         </h1>
       )}
       <BalanceSummary />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
-        <div className="lg:col-span-5">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-7">
+        <div className="md:col-span-5">
           <ActivityChart />
         </div>
-        <div className="lg:col-span-2">
+        <div className="md:col-span-2">
           <RecentTransactions />
         </div>
       </div>
