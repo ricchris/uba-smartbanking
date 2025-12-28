@@ -3,6 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import { Bell, Search } from "lucide-react";
+import { collection, orderBy, query } from "firebase/firestore";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { UserNav } from "./user-nav";
-import { mockNotifications } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Separator } from "../ui/separator";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import type { Notification } from "@/lib/types";
+import { Skeleton } from "../ui/skeleton";
 
 function getTitleFromPath(path: string) {
   if (path.startsWith('/dashboard')) return "Dashboard";
@@ -32,6 +35,16 @@ export default function Header() {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
   const title = getTitleFromPath(pathname);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const notificationsQuery = useMemoFirebase(
+    () => user ? query(collection(firestore, `users/${user.uid}/notifications`), orderBy("timestamp", "desc")) : null,
+    [user, firestore]
+  );
+  const { data: notifications, isLoading } = useCollection<Notification>(notificationsQuery);
+
+  const hasUnread = notifications?.some(n => !n.isRead);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
@@ -58,7 +71,7 @@ export default function Header() {
             <Button variant="outline" size="icon" className="relative">
               <Bell className="h-4 w-4" />
               <span className="sr-only">Toggle notifications</span>
-              {mockNotifications.some(n => !n.read) && (
+              {hasUnread && (
                 <span className="absolute top-0 right-0 flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
@@ -73,15 +86,25 @@ export default function Header() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="flex flex-col">
-                  {mockNotifications.map((notification, index) => (
-                    <div key={notification.id}>
-                      <div className="p-4 hover:bg-accent">
-                        <p className="font-semibold">{notification.title}</p>
-                        <p className="text-sm text-muted-foreground">{notification.description}</p>
-                      </div>
-                      {index < mockNotifications.length - 1 && <Separator />}
+                  {isLoading ? (
+                    <div className="p-4 space-y-2">
+                      <Skeleton className="h-10 w-full" />
+                      <Skeleton className="h-10 w-full" />
+                      <Skeleton className="h-10 w-full" />
                     </div>
-                  ))}
+                  ) : notifications && notifications.length > 0 ? (
+                    notifications.map((notification, index) => (
+                      <div key={notification.id}>
+                        <div className={cn("p-4 hover:bg-accent", !notification.isRead && "bg-accent/50")}>
+                          <p className="font-semibold">{notification.message.split('-')[0]}</p>
+                          <p className="text-sm text-muted-foreground">{notification.message.split('-')[1]}</p>
+                        </div>
+                        {index < notifications.length - 1 && <Separator />}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="p-4 text-sm text-muted-foreground text-center">No notifications yet.</p>
+                  )}
                 </div>
               </CardContent>
             </Card>

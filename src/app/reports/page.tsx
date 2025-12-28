@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
 import ActivityChart from "@/components/dashboard/activity-chart";
 import CategorySpendingChart from "@/components/reports/category-spending-chart";
 
@@ -10,16 +8,6 @@ export default function ReportsPage() {
         <h1 className="text-3xl font-headline font-bold tracking-tight">
           Financial Reports
         </h1>
-        <div className="flex gap-2">
-            <Button variant="outline">
-                <Download className="mr-2 h-4 w-4" />
-                Export PDF
-            </Button>
-            <Button variant="outline">
-                <Download className="mr-2 h-4 w-4" />
-                Export CSV
-            </Button>
-        </div>
       </div>
       
       <div className="grid gap-6 md:grid-cols-2">

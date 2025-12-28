@@ -18,8 +18,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -30,6 +42,8 @@ type LoginSchema = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -37,6 +51,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -46,7 +61,6 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      // onAuthStateChanged in layout will handle the redirect
       router.push('/dashboard');
     } catch (error: any) {
       console.error('Login failed:', error);
@@ -60,6 +74,37 @@ export default function LoginPage() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const email = resetEmail || getValues('email');
+    if (!email) {
+      toast({
+        variant: 'destructive',
+        title: 'Email required',
+        description: 'Please enter your email address to reset your password.',
+      });
+      return;
+    }
+
+    setIsResettingPassword(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: `If an account exists for ${email}, you will receive an email with instructions to reset your password.`,
+      });
+    } catch (error: any) {
+      console.error('Password reset failed:', error);
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not send password reset email. Please try again.',
+      });
+    } finally {
+      setIsResettingPassword(false);
+      setResetEmail('');
     }
   };
 
@@ -109,9 +154,32 @@ export default function LoginPage() {
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
-              <Link href="#" className="ml-auto inline-block text-sm underline">
-                Forgot your password?
-              </Link>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                   <Button variant="link" type="button" className="ml-auto inline-block text-sm p-0 h-auto">Forgot your password?</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reset Password</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Enter your email address and we will send you a link to reset your password.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                   <Input
+                      id="reset-email"
+                      type="email"
+                      placeholder="m@example.com"
+                      defaultValue={getValues('email')}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                    />
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handlePasswordReset} disabled={isResettingPassword}>
+                       {isResettingPassword ? <Loader2 className="animate-spin" /> : 'Continue'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
             <Input
               id="password"

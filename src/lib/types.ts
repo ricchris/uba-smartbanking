@@ -30,10 +30,11 @@ export type Account = {
 
 export type Notification = {
   id: string;
-  title: string;
-  description: string;
+  userId: string;
+  notificationType: string;
+  message: string;
   timestamp: string;
-  read: boolean;
+  isRead: boolean;
 };
 
 export type Complaint = {
