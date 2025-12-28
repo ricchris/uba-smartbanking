@@ -46,7 +46,7 @@ export default function DashboardPage() {
         </h1>
       )}
       <BalanceSummary />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
         <div className="lg:col-span-5">
           <ActivityChart />
         </div>
