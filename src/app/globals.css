@@ -4,27 +4,27 @@
 
 @layer base {
   :root {
-    --background: 216 100% 95.5%; /* Light Blue #E6F0FF */
-    --foreground: 222 47% 11%; /* Dark Blue-Gray text */
+    --background: 210 100% 98%; /* Very Light Blue */
+    --foreground: 224 76% 28%; /* Dark Blue-Gray text */
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 224 76% 28%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 180 100% 25.1%; /* Teal #008080 for CTAs */
-    --primary-foreground: 180 20% 96%;
-    --secondary: 210 100% 20%; /* Deep Blue #003366 */
+    --popover-foreground: 224 76% 28%;
+    --primary: 180 100% 35%; /* Teal */
+    --primary-foreground: 0 0% 98%;
+    --secondary: 210 100% 20%; /* Deep Blue */
     --secondary-foreground: 0 0% 98%;
-    --muted: 216 60% 90%;
-    --muted-foreground: 222 47% 40%;
-    --accent: 216 60% 92%; /* for hover states etc */
-    --accent-foreground: 210 100% 20%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%; /* for hover states etc */
+    --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 216 30% 88%;
-    --input: 216 30% 92%;
-    --ring: 180 100% 25.1%;
-    --chart-1: 180 100% 25.1%;
-    --chart-2: 210 100% 20%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 180 100% 35%;
+    --chart-1: 210 100% 20%; /* Deep Blue */
+    --chart-2: 180 100% 35%; /* Teal */
     --chart-3: 180 50% 50%;
     --chart-4: 210 60% 55%;
     --chart-5: 190 70% 40%;
@@ -32,7 +32,7 @@
 
     --sidebar-background: 210 100% 20%; /* Deep Blue */
     --sidebar-foreground: 210 20% 80%;
-    --sidebar-primary: 180 100% 25.1%; /* Teal */
+    --sidebar-primary: 180 100% 35%; /* Teal */
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 210 100% 25%;
     --sidebar-accent-foreground: 0 0% 98%;

@@ -27,11 +27,11 @@ const chartData = [
 const chartConfig = {
   income: {
     label: "Income",
-    color: "hsl(var(--chart-2))",
+    color: "hsl(var(--chart-1))",
   },
   expense: {
     label: "Expense",
-    color: "hsl(var(--chart-1))",
+    color: "hsl(var(--chart-2))",
   },
 }
 

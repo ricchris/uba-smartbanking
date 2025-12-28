@@ -70,7 +70,7 @@ export default function AppSidebar() {
                   isActive={pathname === item.href}
                   tooltip={{ children: item.label }}
                   className={cn(
-                    "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground"
+                    "data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
                   )}
                 >
                   <item.icon />
