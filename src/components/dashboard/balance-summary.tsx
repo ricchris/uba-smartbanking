@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import { collection, query, where, collectionGroup } from 'firebase/firestore';
 import { subDays, startOfDay } from 'date-fns';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { DollarSign, TrendingUp, TrendingDown, Wallet, PlusCircle } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import type { Account, Transaction } from '@/lib/types';
