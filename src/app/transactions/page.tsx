@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { collectionGroup, query, where } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { columns } from "@/components/transactions/columns";
@@ -12,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function TransactionsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get('search') || '';
 
   const transactionsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -22,6 +25,14 @@ export default function TransactionsPage() {
   }, [firestore, user]);
 
   const { data: transactions, isLoading } = useCollection<Transaction>(transactionsQuery);
+
+  const filteredTransactions = useMemo(() => {
+    if (!transactions) return [];
+    if (!searchQuery) return transactions;
+    return transactions.filter(transaction => 
+      transaction.description.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [transactions, searchQuery]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,7 +52,7 @@ export default function TransactionsPage() {
                 <Skeleton className="h-10 w-full" />
               </div>
             ) : (
-              <DataTable columns={columns} data={transactions || []} />
+              <DataTable columns={columns} data={filteredTransactions || []} />
             )}
         </CardContent>
       </Card>

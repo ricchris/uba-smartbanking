@@ -1,9 +1,10 @@
 
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, Search } from "lucide-react";
 import { collection, orderBy, query } from "firebase/firestore";
+import React from "react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ function getTitleFromPath(path: string) {
 export default function Header() {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
+  const router = useRouter();
   const title = getTitleFromPath(pathname);
   const { user } = useUser();
   const firestore = useFirestore();
@@ -45,6 +47,13 @@ export default function Header() {
   const { data: notifications, isLoading } = useCollection<Notification>(notificationsQuery);
 
   const hasUnread = notifications?.some(n => !n.isRead);
+  
+  const handleSearch = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      const query = event.currentTarget.value;
+      router.push(`/transactions?search=${query}`);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6">
@@ -60,8 +69,9 @@ export default function Header() {
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           type="search"
-          placeholder="Search..."
+          placeholder="Search transactions..."
           className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
+          onKeyDown={handleSearch}
         />
       </div>
       

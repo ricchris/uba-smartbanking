@@ -340,6 +340,17 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "roles_admin": {
+      "title": "Admin Role",
+      "type": "object",
+      "description": "Grants admin privileges to a user.",
+      "properties": {
+        "isAdmin": {
+          "type": "boolean"
+        }
+      },
+      "required": ["isAdmin"]
     }
   },
   "auth": {
@@ -349,140 +360,33 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles. Access is restricted to the user themselves.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
+      "/users/{userId}": {
+        "schema": { "$ref": "#/entities/User" },
+        "description": "Stores user profiles. Access is restricted to the user themselves."
       },
-      {
-        "path": "/users/{userId}/accounts/{accountId}",
-        "definition": {
-          "entityName": "Account",
-          "schema": {
-            "$ref": "#/backend/entities/Account"
-          },
-          "description": "Stores bank accounts associated with a user. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "accountId",
-              "description": "The unique identifier of the account."
-            }
-          ]
-        }
+      "/users/{userId}/accounts/{accountId}": {
+        "schema": { "$ref": "#/entities/Account" },
+        "description": "Stores bank accounts associated with a user."
       },
-      {
-        "path": "/users/{userId}/accounts/{accountId}/transactions/{transactionId}",
-        "definition": {
-          "entityName": "Transaction",
-          "schema": {
-            "$ref": "#/backend/entities/Transaction"
-          },
-          "description": "Stores transactions for a specific bank account. Includes denormalized 'userId' and 'accountId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "accountId",
-              "description": "The unique identifier of the account."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier of the transaction."
-            }
-          ]
-        }
+      "/users/{userId}/accounts/{accountId}/transactions/{transactionId}": {
+        "schema": { "$ref": "#/entities/Transaction" },
+        "description": "Stores transactions for a specific bank account."
       },
-      {
-        "path": "/users/{userId}/complaints/{complaintId}",
-        "definition": {
-          "entityName": "Complaint",
-          "schema": {
-            "$ref": "#/backend/entities/Complaint"
-          },
-          "description": "Stores complaints submitted by a user. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "complaintId",
-              "description": "The unique identifier of the complaint."
-            }
-          ]
-        }
+      "/users/{userId}/complaints/{complaintId}": {
+        "schema": { "$ref": "#/entities/Complaint" },
+        "description": "Stores complaints submitted by a user."
       },
-      {
-        "path": "/users/{userId}/notifications/{notificationId}",
-        "definition": {
-          "entityName": "Notification",
-          "schema": {
-            "$ref": "#/backend/entities/Notification"
-          },
-          "description": "Stores notifications for a specific user. Includes denormalized 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "notificationId",
-              "description": "The unique identifier of the notification."
-            }
-          ]
-        }
+      "/users/{userId}/notifications/{notificationId}": {
+        "schema": { "$ref": "#/entities/Notification" },
+        "description": "Stores notifications for a specific user."
       },
-      {
-        "path": "/complianceReports/{complianceReportId}",
-        "definition": {
-          "entityName": "ComplianceReport",
-          "schema": {
-            "$ref": "#/backend/entities/ComplianceReport"
-          },
-          "description": "Stores compliance reports generated by the system.  Access controlled via /roles_admin/{uid}.",
-          "params": [
-            {
-              "name": "complianceReportId",
-              "description": "The unique identifier of the compliance report."
-            }
-          ]
-        }
+      "/complianceReports/{complianceReportId}": {
+        "schema": { "$ref": "#/entities/ComplianceReport" },
+        "description": "Stores compliance reports generated by the system."
       },
-      {
-        "path": "/roles_admin/{uid}",
-        "definition": {
-          "entityName": "roles_admin",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Documents in this collection grant admin privileges. Existence of a document grants access.",
-          "params": [
-            {
-              "name": "uid",
-              "description": "The Firebase Auth UID of the admin user."
-            }
-          ]
-        }
+      "/roles_admin/{uid}": {
+        "schema": { "$ref": "#/entities/roles_admin" },
+        "description": "Documents in this collection grant admin privileges."
       }
-    ],
-    "reasoning": "The Firestore data structure is designed to support the UBA SmartBanking 2.0 application, focusing on security, scalability, and ease of maintenance. It leverages path-based ownership and denormalization to ensure authorization independence and efficient data access. The structure also addresses the need for secure list operations (QAPs) by segregating data based on access requirements and employing consistent authorization models.\n\n**Authorization Independence and QAPs:**\n\n*   **Users Collection:** `/users/{userId}`: Stores user profiles.  Access is restricted to the user themselves. Ensures the QAP that only the authenticated user can read/write their profile.\n*   **Accounts Collection:** `/users/{userId}/accounts/{accountId}`:  Accounts are nested under users, establishing clear ownership.  Security rules can easily enforce that only the owner (user) can manage these accounts. The `userId` is denormalized into the `Account` document. This eliminates the need for `get()` calls in security rules, fulfilling the Authorization Independence principle and enabling atomic operations.\n*   **Transactions Collection:** `/users/{userId}/accounts/{accountId}/transactions/{transactionId}`: Transactions are nested under accounts, maintaining a clear hierarchy.  Similar to accounts, security rules enforce ownership, ensuring only the account owner can access transaction data.  The `userId` and `accountId` are denormalized into the `Transaction` document.\n*   **Complaints Collection:** `/users/{userId}/complaints/{complaintId}`: Complaints are user-owned.  The `userId` is denormalized, enabling Authorization Independence.\n*   **Notifications Collection:** `/users/{userId}/notifications/{notificationId}`:  Notifications are user-specific. The `userId` is denormalized.\n\n**Compliance Reports:**\nThe compliance reports are not user-specific and can be accessed by administrators. Therefore, they are stored in a root-level collection `/complianceReports/{complianceReportId}`. Access control is managed via a dedicated `/roles_admin/{uid}` collection, implementing a DBAC (Database Access Control) approach. Security rules check for the existence of a document in `/roles_admin/{uid}` to grant administrative privileges for reading and writing compliance reports.\n\nThis design ensures that all documents within a collection share the same security requirements (Homogeneous Security Posture) and enables secure `list` operations without exposing sensitive data.  The use of consistent naming conventions and explicit state modeling further enhances the clarity and predictability of the data structure."
-  }
+    }
 }
