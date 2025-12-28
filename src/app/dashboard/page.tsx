@@ -11,10 +11,10 @@ export default function DashboardPage() {
       </h1>
       <BalanceSummary />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-5">
           <ActivityChart />
         </div>
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-2">
           <RecentTransactions />
         </div>
       </div>
