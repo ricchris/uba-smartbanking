@@ -4,14 +4,11 @@
 import { useMemo } from 'react';
 import { collection, query, where, collectionGroup } from 'firebase/firestore';
 import { subDays, startOfDay } from 'date-fns';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { DollarSign, TrendingUp, TrendingDown, Wallet, PlusCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import type { Account, Transaction } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { OpenAccountDialog } from './open-account-dialog';
-import { Button } from '../ui/button';
-
 
 export default function BalanceSummary() {
   const { user } = useUser();
@@ -73,7 +70,6 @@ export default function BalanceSummary() {
   }
 
   return (
-    <>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -116,20 +112,5 @@ export default function BalanceSummary() {
         </CardContent>
       </Card>
     </div>
-     <Card>
-        <CardHeader>
-            <CardTitle className="font-headline">Manage Accounts</CardTitle>
-            <CardDescription>Open a new account to manage your finances.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <OpenAccountDialog>
-                <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Open New Account
-                </Button>
-            </OpenAccountDialog>
-        </CardContent>
-     </Card>
-    </>
   );
 }
