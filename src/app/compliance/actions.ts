@@ -13,21 +13,13 @@ export async function runComplianceReport(input: ComplianceReportInput) {
     }
     
     // The visualizationData is a stringified JSON. We need to parse it.
-    // Let's add robust parsing with a try-catch block.
     let parsedVisualizationData;
     try {
         parsedVisualizationData = JSON.parse(result.visualizationData);
     } catch (e) {
-        console.error("Failed to parse visualization data:", e);
-        // Try to fix common JSON issues, like trailing commas
-        const fixedJsonString = result.visualizationData.replace(/,\s*([\]}])/g, '$1');
-        try {
-            parsedVisualizationData = JSON.parse(fixedJsonString);
-        } catch (finalError) {
-             throw new Error("Failed to parse visualization data from AI model.");
-        }
+        console.error("Failed to parse visualization data:", result.visualizationData, e);
+        throw new Error("Failed to parse visualization data from AI model. The format was invalid.");
     }
-
 
     return {
       insights: result.insights,

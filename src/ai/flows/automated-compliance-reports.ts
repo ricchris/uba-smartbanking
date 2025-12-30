@@ -18,7 +18,7 @@ export type ComplianceReportInput = z.infer<typeof ComplianceReportInputSchema>;
 
 const ComplianceReportOutputSchema = z.object({
   insights: z.string().describe('Insights and potential compliance issues identified in the data.'),
-  visualizationData: z.string().describe('Data for creating clear visualizations of compliance issues.'),
+  visualizationData: z.string().describe('A valid JSON string for creating clear visualizations of compliance issues.'),
 });
 export type ComplianceReportOutput = z.infer<typeof ComplianceReportOutputSchema>;
 
@@ -36,11 +36,11 @@ Analyze the following transactional data and provide insights, potential complia
 
 Transactional Data: {{{transactionalData}}}
 
-Provide insights in a concise paragraph, and visualization data in JSON format:
+Provide insights in a concise paragraph. For visualizationData, you MUST return a valid, parsable JSON string with no trailing commas or syntax errors. Example format:
 {
-  "chartType": "bar | line | pie",
-  "labels": ["label1", "label2", ...],
-  "data": [value1, value2, ...]
+  "chartType": "bar",
+  "labels": ["label1", "label2"],
+  "data": [100, 200]
 }`,
 });
 
