@@ -2,7 +2,7 @@
 
 export type Transaction = {
   id?: string;
-  transactionDate: string;
+  transactionDate: any; // Allow serverTimestamp
   description: string;
   amount: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
@@ -20,8 +20,8 @@ export type Account = {
   currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
   accountNumber: string;
   userId: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: any; // Allow serverTimestamp
+  updatedAt: any; // Allow serverTimestamp
 };
 
 export type User = {
@@ -32,8 +32,8 @@ export type User = {
     phoneNumber?: string;
     dateOfBirth?: string;
     address?: string;
-    createdAt: string;
-    updatedAt: string;
+    createdAt: any; // Allow serverTimestamp
+    updatedAt: any; // Allow serverTimestamp
     photoURL?: string;
 };
 
@@ -42,7 +42,7 @@ export type Notification = {
   userId: string;
   notificationType: string;
   message: string;
-  timestamp: string;
+  timestamp: any; // Allow serverTimestamp
   isRead: boolean;
 };
 
@@ -51,11 +51,11 @@ export type Complaint = {
     userId: string;
     complaintType: string;
     description: string;
-    submissionDate: string;
+    submissionDate: any; // Allow serverTimestamp
     status: 'Open' | 'In Progress' | 'Resolved';
     resolutionDetails?: string;
-    createdAt: string;
-    updatedAt: string;
+    createdAt: any; // Allow serverTimestamp
+    updatedAt: any; // Allow serverTimestamp
 };
 
 export type ComplianceReport = {

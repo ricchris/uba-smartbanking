@@ -66,7 +66,6 @@ export default function RegisterPage() {
 
       // Use a batch write to perform multiple operations atomically
       const batch = writeBatch(firestore);
-      const now = new Date().toISOString();
 
       // 1. Create user document
       const userRef = doc(firestore, 'users', user.uid);
@@ -75,8 +74,8 @@ export default function RegisterPage() {
         firstName: data.firstName,
         lastName: data.lastName,
         email: user.email,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
         phoneNumber: '',
         dateOfBirth: '',
         address: '',
@@ -93,8 +92,8 @@ export default function RegisterPage() {
         balance: 1000,
         currency: 'GHS',
         accountNumber: generateAccountNumber(),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       };
       batch.set(checkingAccountRef, checkingAccountData);
       
@@ -107,8 +106,8 @@ export default function RegisterPage() {
         balance: 5000,
         currency: 'GHS',
         accountNumber: generateAccountNumber(),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       };
       batch.set(savingsAccountRef, savingsAccountData);
 
@@ -123,12 +122,12 @@ export default function RegisterPage() {
           currency: 'GHS',
           description: 'Welcome Bonus',
           status: 'Completed',
-          transactionDate: now,
+          transactionDate: serverTimestamp(),
           transactionType: 'credit',
           category: 'Deposit',
           userId: user.uid, 
-          createdAt: now,
-          updatedAt: now
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
       };
       batch.set(welcomeDepositRef, welcomeDeposit);
 
@@ -140,12 +139,12 @@ export default function RegisterPage() {
         currency: 'GHS',
         description: 'Netflix Subscription',
         status: 'Completed',
-        transactionDate: subDays(new Date(), 2).toISOString(),
+        transactionDate: subDays(new Date(), 2),
         transactionType: 'debit',
         category: 'Subscription',
         userId: user.uid,
-        createdAt: now,
-        updatedAt: now
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       };
       batch.set(samplePaymentRef, samplePayment);
 
@@ -159,12 +158,12 @@ export default function RegisterPage() {
           currency: 'GHS',
           description: 'Initial Savings Deposit',
           status: 'Completed',
-          transactionDate: now,
+          transactionDate: serverTimestamp(),
           transactionType: 'credit',
           category: 'Deposit',
           userId: user.uid,
-          createdAt: now,
-          updatedAt: now
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
       };
       batch.set(savingsDepositRef, savingsDeposit);
 
