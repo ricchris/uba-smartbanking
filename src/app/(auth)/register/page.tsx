@@ -22,7 +22,7 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { doc, collection, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { generateAccountNumber } from '@/lib/utils';
 import { subDays } from 'date-fns';
@@ -139,7 +139,7 @@ export default function RegisterPage() {
         currency: 'GHS',
         description: 'Netflix Subscription',
         status: 'Completed',
-        transactionDate: subDays(new Date(), 2),
+        transactionDate: Timestamp.fromDate(subDays(new Date(), 2)),
         transactionType: 'debit',
         category: 'Subscription',
         userId: user.uid,
