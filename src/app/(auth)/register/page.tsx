@@ -17,13 +17,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
+import { doc, collection, writeBatch } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
+import { generateAccountNumber } from '@/lib/utils';
+import { subDays } from 'date-fns';
 
 const registerSchema = z.object({
   fullName: z.string().min(3, { message: 'Full name must be at least 3 characters' }),
@@ -58,10 +60,12 @@ export default function RegisterPage() {
       );
       const user = userCredential.user;
 
-      // Update user profile
       await updateProfile(user, { displayName: data.fullName });
 
-      // Create user document in Firestore
+      // Use a batch write to perform multiple operations atomically
+      const batch = writeBatch(firestore);
+
+      // 1. Create user document
       const userRef = doc(firestore, 'users', user.uid);
       const userData = {
         id: user.uid,
@@ -70,18 +74,91 @@ export default function RegisterPage() {
         email: user.email,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        // Add other fields as necessary from your backend.json schema
         phoneNumber: '',
         dateOfBirth: '',
         address: '',
       };
-      setDocumentNonBlocking(userRef, userData, { merge: true });
+      batch.set(userRef, userData);
+
+      // 2. Create a default Checking account
+      const checkingAccountRef = doc(collection(firestore, `users/${user.uid}/accounts`));
+      const checkingAccountData = {
+        userId: user.uid,
+        accountType: 'Checking',
+        balance: 1000,
+        currency: 'GHS',
+        accountNumber: generateAccountNumber(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      batch.set(checkingAccountRef, checkingAccountData);
+      
+      // 3. Create a default Savings account
+      const savingsAccountRef = doc(collection(firestore, `users/${user.uid}/accounts`));
+      const savingsAccountData = {
+        userId: user.uid,
+        accountType: 'Savings',
+        balance: 5000,
+        currency: 'GHS',
+        accountNumber: generateAccountNumber(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      batch.set(savingsAccountRef, savingsAccountData);
+
+      // 4. Create welcome transactions for the checking account
+      const transactionsRefChecking = collection(firestore, `users/${user.uid}/accounts/${checkingAccountRef.id}/transactions`);
+      
+      const welcomeDeposit = {
+          userId: user.uid,
+          accountId: checkingAccountRef.id,
+          transactionDate: new Date().toISOString(),
+          description: 'Welcome Bonus',
+          amount: 1000,
+          currency: 'GHS',
+          transactionType: 'credit',
+          status: 'Completed',
+          category: 'Deposit',
+      };
+      batch.set(doc(transactionsRefChecking), welcomeDeposit);
+
+      const samplePayment = {
+        userId: user.uid,
+        accountId: checkingAccountRef.id,
+        transactionDate: subDays(new Date(), 2).toISOString(),
+        description: 'Netflix Subscription',
+        amount: 95,
+        currency: 'GHS',
+        transactionType: 'debit',
+        status: 'Completed',
+        category: 'Subscription',
+      };
+      batch.set(doc(transactionsRefChecking), samplePayment);
+
+      // 5. Create welcome transactions for the savings account
+      const transactionsRefSavings = collection(firestore, `users/${user.uid}/accounts/${savingsAccountRef.id}/transactions`);
+      const savingsDeposit = {
+          userId: user.uid,
+          accountId: savingsAccountRef.id,
+          transactionDate: new Date().toISOString(),
+          description: 'Initial Savings Deposit',
+          amount: 5000,
+          currency: 'GHS',
+          transactionType: 'credit',
+          status: 'Completed',
+          category: 'Deposit',
+      };
+      batch.set(doc(transactionsRefSavings), savingsDeposit);
+
+      // Commit the batch
+      await batch.commit();
 
       toast({
         title: 'Account Created',
-        description: 'You have been successfully registered.',
+        description: 'Welcome! Your accounts are set up and ready to use.',
       });
       router.push('/dashboard');
+
     } catch (error: any) {
       console.error('Registration failed:', error);
       toast({
