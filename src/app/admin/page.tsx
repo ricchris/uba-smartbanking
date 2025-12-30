@@ -40,7 +40,7 @@ export default function AdminDashboardPage() {
                 <Skeleton className="h-10 w-full" />
               </div>
             ) : (
-              <div className="rounded-md border">
+              <div className="relative w-full overflow-auto rounded-md border">
                 <Table>
                     <TableHeader>
                         <TableRow>
