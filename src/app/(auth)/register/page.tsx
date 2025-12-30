@@ -22,7 +22,7 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { doc, collection, writeBatch } from 'firebase/firestore';
+import { doc, collection, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { generateAccountNumber } from '@/lib/utils';
 import { subDays } from 'date-fns';
@@ -66,6 +66,7 @@ export default function RegisterPage() {
 
       // Use a batch write to perform multiple operations atomically
       const batch = writeBatch(firestore);
+      const now = new Date().toISOString();
 
       // 1. Create user document
       const userRef = doc(firestore, 'users', user.uid);
@@ -74,8 +75,8 @@ export default function RegisterPage() {
         firstName: data.firstName,
         lastName: data.lastName,
         email: user.email,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
         phoneNumber: '',
         dateOfBirth: '',
         address: '',
@@ -86,72 +87,86 @@ export default function RegisterPage() {
       // 2. Create a default Checking account
       const checkingAccountRef = doc(collection(firestore, `users/${user.uid}/accounts`));
       const checkingAccountData = {
+        id: checkingAccountRef.id,
         userId: user.uid,
         accountType: 'Checking',
         balance: 1000,
         currency: 'GHS',
         accountNumber: generateAccountNumber(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       };
       batch.set(checkingAccountRef, checkingAccountData);
       
       // 3. Create a default Savings account
       const savingsAccountRef = doc(collection(firestore, `users/${user.uid}/accounts`));
       const savingsAccountData = {
+        id: savingsAccountRef.id,
         userId: user.uid,
         accountType: 'Savings',
         balance: 5000,
         currency: 'GHS',
         accountNumber: generateAccountNumber(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       };
       batch.set(savingsAccountRef, savingsAccountData);
 
       // 4. Create welcome transactions for the checking account
       const transactionsRefChecking = collection(firestore, `users/${user.uid}/accounts/${checkingAccountRef.id}/transactions`);
       
+      const welcomeDepositRef = doc(transactionsRefChecking);
       const welcomeDeposit = {
+          id: welcomeDepositRef.id,
           accountId: checkingAccountRef.id,
           amount: 1000,
-          category: 'Deposit',
           currency: 'GHS',
           description: 'Welcome Bonus',
           status: 'Completed',
-          transactionDate: new Date().toISOString(),
+          transactionDate: now,
           transactionType: 'credit',
-          userId: user.uid,
+          category: 'Deposit',
+          userId: user.uid, 
+          createdAt: now,
+          updatedAt: now
       };
-      batch.set(doc(transactionsRefChecking), welcomeDeposit);
+      batch.set(welcomeDepositRef, welcomeDeposit);
 
+      const samplePaymentRef = doc(transactionsRefChecking);
       const samplePayment = {
+        id: samplePaymentRef.id,
         accountId: checkingAccountRef.id,
         amount: 95,
-        category: 'Subscription',
         currency: 'GHS',
         description: 'Netflix Subscription',
         status: 'Completed',
         transactionDate: subDays(new Date(), 2).toISOString(),
         transactionType: 'debit',
+        category: 'Subscription',
         userId: user.uid,
+        createdAt: now,
+        updatedAt: now
       };
-      batch.set(doc(transactionsRefChecking), samplePayment);
+      batch.set(samplePaymentRef, samplePayment);
 
       // 5. Create welcome transactions for the savings account
       const transactionsRefSavings = collection(firestore, `users/${user.uid}/accounts/${savingsAccountRef.id}/transactions`);
+      const savingsDepositRef = doc(transactionsRefSavings);
       const savingsDeposit = {
+          id: savingsDepositRef.id,
           accountId: savingsAccountRef.id,
           amount: 5000,
-          category: 'Deposit',
           currency: 'GHS',
           description: 'Initial Savings Deposit',
           status: 'Completed',
-          transactionDate: new Date().toISOString(),
+          transactionDate: now,
           transactionType: 'credit',
+          category: 'Deposit',
           userId: user.uid,
+          createdAt: now,
+          updatedAt: now
       };
-      batch.set(doc(transactionsRefSavings), savingsDeposit);
+      batch.set(savingsDepositRef, savingsDeposit);
 
       // Commit the batch
       await batch.commit();
