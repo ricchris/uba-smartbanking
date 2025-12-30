@@ -154,10 +154,10 @@ export default function RegisterPage() {
       await batch.commit();
 
       toast({
-        title: 'Account Created',
-        description: 'Welcome! Your accounts are set up and ready to use.',
+        title: 'Registered Successfully',
+        description: 'You have registered successfully. Please log in.',
       });
-      router.push('/dashboard');
+      router.push('/login');
 
     } catch (error: any) {
       console.error('Registration failed:', error);
