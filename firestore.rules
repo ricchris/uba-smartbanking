@@ -155,7 +155,7 @@ service cloud.firestore {
       match /accounts/{accountId} {
         allow get: if isOwner(userId) || isAdmin();
         allow list: if isOwner(userId) || isAdmin();
-        allow create: if false;
+        allow create: if isOwner(userId);
         allow update: if false;
         allow delete: if false;
 
@@ -169,7 +169,7 @@ service cloud.firestore {
         match /transactions/{transactionId} {
           allow get: if isOwner(userId) || isAdmin();
           allow list: if isOwner(userId) || isAdmin();
-          allow create: if false;
+          allow create: if isOwner(userId);
           allow update: if false;
           allow delete: if false;
         }
@@ -243,3 +243,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
