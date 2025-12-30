@@ -26,6 +26,7 @@ import { doc, collection, writeBatch, serverTimestamp, Timestamp } from 'firebas
 import { Loader2 } from 'lucide-react';
 import { generateAccountNumber } from '@/lib/utils';
 import { subDays } from 'date-fns';
+import { ClientOnly } from '@/components/ClientOnly';
 
 const registerSchema = z.object({
   firstName: z.string().min(2, { message: 'First name must be at least 2 characters' }),
@@ -248,23 +249,30 @@ export default function RegisterPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              {...register('email')}
-            />
+            <ClientOnly>
+              <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
+                {...register('email')}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </ClientOnly>
             {errors.email && (
               <p className="text-xs text-destructive">{errors.email.message}</p>
             )}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              {...register('password')}
-            />
+            <ClientOnly>
+              <Input
+                id="password"
+                type="password"
+                {...register('password')}
+                autoComplete="off"
+              />
+            </ClientOnly>
             {errors.password && (
               <p className="text-xs text-destructive">
                 {errors.password.message}

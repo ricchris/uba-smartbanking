@@ -32,6 +32,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from '@/components/ui/skeleton';
+import { ClientOnly } from '@/components/ClientOnly';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -58,6 +59,11 @@ function LoginForm() {
   });
 
   const emailValue = watch('email');
+
+  useEffect(() => {
+    setResetEmail(emailValue);
+  }, [emailValue]);
+
 
   const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
     setIsLoading(true);
@@ -115,16 +121,16 @@ function LoginForm() {
         >
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              {...register('email')}
-              onChange={(e) => {
-                register('email').onChange(e);
-                setResetEmail(e.target.value);
-              }}
-            />
+            <ClientOnly>
+              <Input
+                id="email"
+                type="email"
+                placeholder="m@example.com"
+                {...register('email')}
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </ClientOnly>
             {errors.email && (
               <p className="text-xs text-destructive">{errors.email.message}</p>
             )}
@@ -159,11 +165,14 @@ function LoginForm() {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-            <Input
-              id="password"
-              type="password"
-              {...register('password')}
-            />
+            <ClientOnly>
+              <Input
+                id="password"
+                type="password"
+                {...register('password')}
+                autoComplete="off"
+              />
+            </ClientOnly>
             {errors.password && (
               <p className="text-xs text-destructive">
                 {errors.password.message}
