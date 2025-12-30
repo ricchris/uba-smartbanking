@@ -85,20 +85,23 @@ export function OpenAccountDialog({ children }: { children: React.ReactNode }) {
         updatedAt: new Date().toISOString(),
       };
 
+      // Use the non-blocking function with error handling
       await addDocumentNonBlocking(accountsRef, newAccount);
 
       toast({
-        title: 'Account Created Successfully!',
-        description: `Your new ${data.accountType} account is ready.`,
+        title: 'Account Creation Submitted!',
+        description: `Your new ${data.accountType} account is being created.`,
       });
 
       form.reset();
       setIsOpen(false);
     } catch (error) {
-      console.error('Failed to create account:', error);
+      // The error is now caught and re-thrown by the global listener,
+      // so a generic toast here is a fallback.
+      console.error('Failed to submit account creation:', error);
       toast({
         variant: 'destructive',
-        title: 'Failed to Open Account',
+        title: 'Failed to Submit Request',
         description: 'An unexpected error occurred. Please try again.',
       });
     } finally {

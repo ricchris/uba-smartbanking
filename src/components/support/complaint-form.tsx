@@ -3,7 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { collection, doc } from "firebase/firestore"
+import { collection } from "firebase/firestore"
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +36,8 @@ export function ComplaintForm() {
     const { toast } = useToast()
     const { user } = useUser();
     const firestore = useFirestore();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,7 +47,7 @@ export function ComplaintForm() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user || !firestore) {
       toast({
         variant: "destructive",
@@ -53,25 +57,40 @@ export function ComplaintForm() {
       return;
     }
 
-    const complaintsRef = collection(firestore, `users/${user.uid}/complaints`);
-    const newComplaint = {
-      userId: user.uid,
-      complaintType: values.subject, // Using subject as complaintType for schema consistency
-      description: values.description,
-      submissionDate: new Date().toISOString(),
-      status: "Open",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      resolutionDetails: "", // default empty value
-    };
+    setIsSubmitting(true);
 
-    addDocumentNonBlocking(complaintsRef, newComplaint);
+    try {
+        const complaintsRef = collection(firestore, `users/${user.uid}/complaints`);
+        const newComplaint = {
+          userId: user.uid,
+          complaintType: values.subject, // Using subject as complaintType for schema consistency
+          description: values.description,
+          submissionDate: new Date().toISOString(),
+          status: "Open",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          resolutionDetails: "", // default empty value
+        };
 
-    toast({
-        title: "Complaint Submitted",
-        description: "Your complaint has been received. We will get back to you shortly.",
-    })
-    form.reset();
+        // Use the non-blocking function with built-in error handling
+        await addDocumentNonBlocking(complaintsRef, newComplaint);
+
+        toast({
+            title: "Complaint Submitted",
+            description: "Your complaint has been received. We will get back to you shortly.",
+        })
+        form.reset();
+    } catch (error) { {
+        console.error('Failed to submit complaint:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to Submit Complaint',
+          description: 'An unexpected error occurred. Please try again.',
+        });
+      }
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -118,7 +137,10 @@ export function ComplaintForm() {
                     </FormItem>
                 )}
                 />
-                <Button type="submit">Submit Complaint</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Submit Complaint
+                </Button>
             </form>
             </Form>
         </CardContent>

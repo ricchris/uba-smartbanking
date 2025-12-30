@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm, SubmitHandler } from 'react-hook-form';
@@ -31,7 +31,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Skeleton } from '@/components/ui/skeleton';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -51,11 +50,13 @@ function LoginForm() {
   const {
     register,
     handleSubmit,
-    getValues,
+    watch, // Use watch to get the email value reactively
     formState: { errors },
   } = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
   });
+
+  const emailValue = watch('email');
 
   const onSubmit: SubmitHandler<LoginSchema> = async (data) => {
     setIsLoading(true);
@@ -78,8 +79,7 @@ function LoginForm() {
   };
 
   const handlePasswordReset = async () => {
-    const email = resetEmail || getValues('email');
-    if (!email) {
+    if (!resetEmail) {
       toast({
         variant: 'destructive',
         title: 'Email required',
@@ -90,10 +90,10 @@ function LoginForm() {
 
     setIsResettingPassword(true);
     try {
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, resetEmail);
       toast({
         title: 'Password Reset Email Sent',
-        description: `If an account exists for ${email}, you will receive an email with instructions to reset your password.`,
+        description: `If an account exists for ${resetEmail}, you will receive an email with instructions to reset your password.`,
       });
     } catch (error: any) {
       console.error('Password reset failed:', error);
@@ -120,6 +120,10 @@ function LoginForm() {
               type="email"
               placeholder="m@example.com"
               {...register('email')}
+              onChange={(e) => {
+                register('email').onChange(e);
+                setResetEmail(e.target.value);
+              }}
             />
             {errors.email && (
               <p className="text-xs text-destructive">{errors.email.message}</p>
@@ -143,7 +147,7 @@ function LoginForm() {
                       id="reset-email"
                       type="email"
                       placeholder="m@example.com"
-                      defaultValue={getValues('email')}
+                      defaultValue={emailValue}
                       onChange={(e) => setResetEmail(e.target.value)}
                     />
                   <AlertDialogFooter>
@@ -169,7 +173,7 @@ function LoginForm() {
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? <Loader2 className="animate-spin" /> : 'Login'}
           </Button>
-          <Button variant="outline" className="w-full" disabled aria-disabled="true">
+          <Button variant="outline" className="w-full" disabled>
             Login with Biometrics
           </Button>
         </form>
@@ -177,12 +181,6 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader>
@@ -209,7 +207,7 @@ export default function LoginPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {isClient ? <LoginForm /> : <div className="grid gap-4 h-[332px]"><Skeleton className="w-full h-full" /></div>}
+        <LoginForm />
         <div className="mt-4 text-center text-sm">
           Don&apos;t have an account?{' '}
           <Link href="/register" className="underline">
