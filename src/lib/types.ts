@@ -1,4 +1,5 @@
 
+
 export type Transaction = {
   id: string;
   transactionDate: string;
@@ -19,6 +20,19 @@ export type Account = {
   currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
   accountNumber: string;
   userId: string;
+};
+
+export type User = {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber?: string;
+    dateOfBirth?: string;
+    address?: string;
+    createdAt: string;
+    updatedAt: string;
+    photoURL?: string;
 };
 
 export type Notification = {

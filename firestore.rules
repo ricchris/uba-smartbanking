@@ -1,3 +1,4 @@
+
 /**
  * This ruleset enforces a strict security model for the UBA SmartBanking 2.0 application.
  *
@@ -9,7 +10,8 @@
  *
  * A secondary, role-based access model is used for administrative data. System-generated
  * compliance reports are stored in a top-level collection and are only accessible to users
- * designated as administrators via the `/roles_admin` collection.
+ * designated as administrators via the `/roles_admin` collection. Admins also have read-only
+ * access to all user and transaction data for monitoring purposes.
  *
  * Data Structure:
  * - /users/{userId}: Root document for each user's profile and data.
@@ -22,9 +24,8 @@
  *
  * Key Security Decisions:
  * - Default Deny: All paths are closed by default. Access is only granted by explicit rules.
- * - Strict Ownership: A user can only access data under their own `/users/{userId}` path.
- * - No User Enumeration: The top-level `/users` collection cannot be listed, preventing attackers
- *   from discovering all users of the application.
+ * - Strict Ownership for Users: A user can only access data under their own `/users/{userId}` path.
+ * - Admin Read-All: Admins can list and read all user profiles and transactions for oversight.
  * - Client-Side Restrictions: Critical financial documents like accounts and transactions are
  *   read-only for clients. Creation and deletion must be handled by a trusted backend server.
  * - Admin Privilege Separation: Administrative access is managed through a separate `/roles_admin`
@@ -111,6 +112,20 @@ service cloud.firestore {
     function isMaintainingChildDocument() {
       return request.resource.data.userId == resource.data.userId;
     }
+    
+    // =====================================================================
+    // Collection Group Rules
+    // =====================================================================
+    
+    /**
+     * @description Controls access to the 'transactions' collection group.
+     * @allow (list) An admin user reading all transactions across the entire database.
+     * @deny (list) A regular user attempting to list all transactions.
+     * @principle Enables global admin oversight while maintaining user data privacy.
+     */
+    match /{path=**}/transactions/{transactionId} {
+       allow list, get: if isAdmin();
+    }
 
     // =====================================================================
     // User Data Collections
@@ -119,13 +134,13 @@ service cloud.firestore {
     /**
      * @description Controls access to a user's own profile document.
      * @path /users/{userId}
-     * @allow (create) An authenticated user creating their own profile document for the first time.
-     * @deny (list) Any user, authenticated or not, attempting to list all user profiles.
-     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     * @allow (get) An authenticated user reading their own profile OR an admin reading any profile.
+     * @allow (list) An admin user listing all user profiles.
+     * @principle Restricts access to a user's own data tree, prevents user enumeration by non-admins.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && isCreatingValidUserData(userId);
       allow update: if isExistingOwner(userId) && isMaintainingUserData();
       allow delete: if false;
@@ -133,13 +148,13 @@ service cloud.firestore {
       /**
        * @description Controls access to a user's bank accounts. Assumes accounts are managed by a backend.
        * @path /users/{userId}/accounts/{accountId}
-       * @allow (get) An authenticated user reading their own account details.
+       * @allow (get, list) An authenticated user reading their own account details OR an admin.
        * @deny (create) A user attempting to create a new bank account for themselves via the client.
        * @principle Enforces a read-only model for sensitive data that should only be modified by a trusted server.
        */
       match /accounts/{accountId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
         allow create: if false;
         allow update: if false;
         allow delete: if false;
@@ -147,13 +162,13 @@ service cloud.firestore {
         /**
          * @description Controls access to account transactions. Assumes transactions are managed by a backend.
          * @path /users/{userId}/accounts/{accountId}/transactions/{transactionId}
-         * @allow (get) An authenticated user reading their own transaction history.
+         * @allow (get, list) An authenticated user reading their own transaction history OR an admin.
          * @deny (update) A user attempting to modify a past transaction record.
          * @principle Enforces a read-only model for sensitive data that should only be modified by a trusted server.
          */
         match /transactions/{transactionId} {
-          allow get: if isOwner(userId);
-          allow list: if isOwner(userId);
+          allow get: if isOwner(userId) || isAdmin();
+          allow list: if isOwner(userId) || isAdmin();
           allow create: if false;
           allow update: if false;
           allow delete: if false;
@@ -164,12 +179,12 @@ service cloud.firestore {
        * @description Controls access to user-submitted complaints.
        * @path /users/{userId}/complaints/{complaintId}
        * @allow (create) An authenticated user submitting a new complaint about their account.
-       * @deny (get) User 'A' attempting to read a complaint submitted by User 'B'.
-       * @principle Enforces document ownership for all read and write operations.
+       * @allow (get, list) The owner OR an admin reading the complaints.
+       * @principle Enforces document ownership for writes, but allows admin oversight.
        */
       match /complaints/{complaintId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) && isCreatingValidChildDocument(userId);
         allow update: if isExistingOwner(userId) && isMaintainingChildDocument();
         allow delete: if isExistingOwner(userId);
@@ -183,8 +198,8 @@ service cloud.firestore {
        * @principle Allows owner-only updates (e.g., for read status) but prevents client-side creation of system messages.
        */
       match /notifications/{notificationId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
         allow create: if false;
         allow update: if isExistingOwner(userId) && isMaintainingChildDocument();
         allow delete: if false;
@@ -220,7 +235,7 @@ service cloud.firestore {
      * except for a user checking their own role.
      */
     match /roles_admin/{uid} {
-      allow get: if isOwner(uid);
+      allow get: if isSignedIn(); // Allow any signed-in user to check for admin roles
       allow list: if false;
       allow create: if false;
       allow update: if false;
