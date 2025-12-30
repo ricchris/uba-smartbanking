@@ -169,7 +169,7 @@ function LoginForm() {
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? <Loader2 className="animate-spin" /> : 'Login'}
           </Button>
-          <Button variant="outline" className="w-full" disabled>
+          <Button variant="outline" className="w-full" disabled aria-disabled="true">
             Login with Biometrics
           </Button>
         </form>
