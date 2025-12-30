@@ -77,6 +77,7 @@ export default function RegisterPage() {
         phoneNumber: '',
         dateOfBirth: '',
         address: '',
+        photoURL: '',
       };
       batch.set(userRef, userData);
 
