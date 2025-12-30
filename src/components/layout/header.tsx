@@ -61,7 +61,7 @@ export default function Header() {
         <SidebarTrigger className="sm:hidden -ml-2 h-8 w-8" />
       )}
 
-      <h1 className="text-2xl font-headline font-semibold tracking-tight hidden md:block">
+      <h1 className="text-xl font-semibold tracking-tight hidden md:block">
         {title}
       </h1>
 
