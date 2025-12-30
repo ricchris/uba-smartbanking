@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore, setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   updateProfile,
@@ -28,7 +28,8 @@ import { generateAccountNumber } from '@/lib/utils';
 import { subDays } from 'date-fns';
 
 const registerSchema = z.object({
-  fullName: z.string().min(3, { message: 'Full name must be at least 3 characters' }),
+  firstName: z.string().min(2, { message: 'First name must be at least 2 characters' }),
+  lastName: z.string().min(2, { message: 'Last name must be at least 2 characters' }),
   email: z.string().email({ message: 'Invalid email address' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
 });
@@ -60,7 +61,8 @@ export default function RegisterPage() {
       );
       const user = userCredential.user;
 
-      await updateProfile(user, { displayName: data.fullName });
+      const fullName = `${data.firstName} ${data.lastName}`;
+      await updateProfile(user, { displayName: fullName });
 
       // Use a batch write to perform multiple operations atomically
       const batch = writeBatch(firestore);
@@ -69,8 +71,8 @@ export default function RegisterPage() {
       const userRef = doc(firestore, 'users', user.uid);
       const userData = {
         id: user.uid,
-        firstName: data.fullName.split(' ')[0] || '',
-        lastName: data.fullName.split(' ').slice(1).join(' ') || '',
+        firstName: data.firstName,
+        lastName: data.lastName,
         email: user.email,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -111,43 +113,43 @@ export default function RegisterPage() {
       const transactionsRefChecking = collection(firestore, `users/${user.uid}/accounts/${checkingAccountRef.id}/transactions`);
       
       const welcomeDeposit = {
-          userId: user.uid,
           accountId: checkingAccountRef.id,
-          transactionDate: new Date().toISOString(),
-          description: 'Welcome Bonus',
           amount: 1000,
-          currency: 'GHS',
-          transactionType: 'credit',
-          status: 'Completed',
           category: 'Deposit',
+          currency: 'GHS',
+          description: 'Welcome Bonus',
+          status: 'Completed',
+          transactionDate: new Date().toISOString(),
+          transactionType: 'credit',
+          userId: user.uid,
       };
       batch.set(doc(transactionsRefChecking), welcomeDeposit);
 
       const samplePayment = {
-        userId: user.uid,
         accountId: checkingAccountRef.id,
-        transactionDate: subDays(new Date(), 2).toISOString(),
-        description: 'Netflix Subscription',
         amount: 95,
-        currency: 'GHS',
-        transactionType: 'debit',
-        status: 'Completed',
         category: 'Subscription',
+        currency: 'GHS',
+        description: 'Netflix Subscription',
+        status: 'Completed',
+        transactionDate: subDays(new Date(), 2).toISOString(),
+        transactionType: 'debit',
+        userId: user.uid,
       };
       batch.set(doc(transactionsRefChecking), samplePayment);
 
       // 5. Create welcome transactions for the savings account
       const transactionsRefSavings = collection(firestore, `users/${user.uid}/accounts/${savingsAccountRef.id}/transactions`);
       const savingsDeposit = {
-          userId: user.uid,
           accountId: savingsAccountRef.id,
-          transactionDate: new Date().toISOString(),
-          description: 'Initial Savings Deposit',
           amount: 5000,
-          currency: 'GHS',
-          transactionType: 'credit',
-          status: 'Completed',
           category: 'Deposit',
+          currency: 'GHS',
+          description: 'Initial Savings Deposit',
+          status: 'Completed',
+          transactionDate: new Date().toISOString(),
+          transactionType: 'credit',
+          userId: user.uid,
       };
       batch.set(doc(transactionsRefSavings), savingsDeposit);
 
@@ -156,7 +158,7 @@ export default function RegisterPage() {
 
       toast({
         title: 'Registered Successfully',
-        description: 'You have registered successfully. Please log in.',
+        description: 'Your accounts and initial transactions are set up. Please log in.',
       });
       router.push('/login');
 
@@ -197,23 +199,38 @@ export default function RegisterPage() {
         </div>
         <CardTitle className="text-2xl font-headline">Create Account</CardTitle>
         <CardDescription>
-          Enter your information to create an account
+          Enter your information to create a real-life bank account
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="full-name">Full name</Label>
-            <Input
-              id="full-name"
-              placeholder="John Doe"
-              {...register('fullName')}
-            />
-            {errors.fullName && (
-              <p className="text-xs text-destructive">
-                {errors.fullName.message}
-              </p>
-            )}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="first-name">First name</Label>
+              <Input
+                id="first-name"
+                placeholder="John"
+                {...register('firstName')}
+              />
+              {errors.firstName && (
+                <p className="text-xs text-destructive">
+                  {errors.firstName.message}
+                </p>
+              )}
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="last-name">Last name</Label>
+              <Input
+                id="last-name"
+                placeholder="Doe"
+                {...register('lastName')}
+              />
+              {errors.lastName && (
+                <p className="text-xs text-destructive">
+                  {errors.lastName.message}
+                </p>
+              )}
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>

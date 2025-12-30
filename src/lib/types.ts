@@ -1,7 +1,7 @@
 
 
 export type Transaction = {
-  id: string;
+  id?: string;
   transactionDate: string;
   description: string;
   amount: number;
@@ -14,12 +14,14 @@ export type Transaction = {
 };
 
 export type Account = {
-  id: string;
+  id?: string;
   accountType: 'Savings' | 'Checking' | 'Student';
   balance: number;
   currency: 'USD' | 'EUR' | 'GBP' | 'GHS';
   accountNumber: string;
   userId: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type User = {
