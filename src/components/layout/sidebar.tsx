@@ -164,8 +164,6 @@ export default function AppSidebar() {
             <SidebarMenuButton
               onClick={handleLogout}
               tooltip={{ children: 'Logout' }}
-              variant="destructive"
-              className="bg-red-500 text-white hover:bg-red-600 w-full"
             >
               <LogOut />
               <span>Logout</span>
